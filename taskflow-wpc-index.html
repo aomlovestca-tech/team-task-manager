@@ -417,6 +417,20 @@
   .mt-done-body .mt-card { opacity:.65; }
   .mt-done-body .mt-card:hover { opacity:1; }
   @media(min-width:768px){ .mt-done-body { display:grid; grid-template-columns:1fr 1fr; gap:12px; } }
+  /* ── Pending task cards (awaiting approval) ── */
+  .mt-card.mt-pending-card { border-left-color: var(--gray-300) !important; opacity:.82; border: 1.5px dashed var(--gray-300); background: var(--gray-50,#f9fafb); }
+  .mt-card.mt-pending-card:hover { opacity:1; }
+  .mt-section-pending { background: rgba(0,0,0,.04); color: var(--gray-500); }
+  .mt-pending-badge { font-size:10px; font-weight:700; color:#92400e; background:#fef3c7; padding:2px 7px; border-radius:6px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; }
+  /* ── Approval inline edit fields ── */
+  .apv-edit-section { padding:0 20px 14px; border-top: 1px dashed var(--gray-100); margin-top: 0; }
+  .apv-edit-hint { font-size:11px; font-weight:700; color:var(--primary); margin:12px 0 8px; display:flex; align-items:center; gap:5px; }
+  .apv-field-row { display:flex; flex-wrap:wrap; gap:10px; }
+  .apv-field-group { display:flex; flex-direction:column; gap:4px; flex:1; min-width:140px; }
+  .apv-field-label { font-size:10px; font-weight:700; color:var(--gray-400); letter-spacing:.04em; text-transform:uppercase; }
+  .apv-edit-field { width:100%; padding:7px 10px; border:1.5px solid var(--gray-200); border-radius:8px; font-size:13px; font-family:inherit; background:#fff; color:var(--gray-700); box-sizing:border-box; transition:border-color .15s; }
+  .apv-edit-field:focus { border-color:var(--primary); outline:none; }
+  textarea.apv-edit-field { resize:vertical; min-height:54px; line-height:1.5; }
   /* phone: tighter date bar */
   @media(max-width:480px){
     .mt-date-input { max-width:unset; font-size:12px; padding:5px 8px; }
@@ -2820,6 +2834,49 @@ function toggleMtDone(hdr) {
   chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
 }
 
+function mtPendingCardHtml(req) {
+  const t = req.taskData || {};
+  const members = (t.memberIds||[]).map(id=>db.members.find(x=>x.id===id)).filter(Boolean);
+  const names = members.map(m=>m.name.split(' ')[0]).join(', ');
+  const dateStr = t.startDate ? formatDate(t.startDate)+' – '+formatDate(t.due) : formatDate(t.due);
+  const avatars = members.map(m=>mkAvatar(m,{size:'20px',fs:'9px',extra:'flex-shrink:0'})).join('');
+  const priColor = t.priority==='High'?'#ef4444':t.priority==='Medium'?'#f59e0b':'#10b981';
+  const subs = t.subtasks||[];
+  const subDone = subs.filter(s=>s.status==='Done').length;
+  const subPct  = subs.length ? Math.round(subDone/subs.length*100) : 0;
+  return `<div class="mt-card mt-pending-card">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px">
+      <div class="mt-card-title" style="opacity:.8">${t.title||'—'}</div>
+      <span class="mt-pending-badge"><svg style="width:10px;height:10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>รอการอนุมัติ</span>
+    </div>
+    ${t.desc?`<div style="font-size:12px;color:var(--gray-400);margin-bottom:6px;line-height:1.4">${t.desc}</div>`:''}
+    ${subs.length?`<div class="mt-subtask-row"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;opacity:.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span style="font-size:11px;color:var(--gray-400)">${subDone}/${subs.length}</span><div class="mt-subtask-bar-wrap"><div class="mt-subtask-bar-fill" style="width:${subPct}%"></div></div></div>`:''}
+    <div class="mt-card-footer" style="margin-top:6px">
+      <div style="display:flex;align-items:center;gap:5px">${avatars}${names?`<span class="mt-card-member">${names}</span>`:''}</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${t.priority?`<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${priColor};flex-shrink:0"></span>`:''}
+        <span class="mt-card-date" style="opacity:.7">${dateStr||'—'}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function apvEditField(reqId, field, value) {
+  const req = db.taskRequests.find(r => r.id === reqId);
+  if (!req || !req.taskData) return;
+  if (field === 'title') req.taskTitle = value;
+  req.taskData[field] = value;
+  // Recalculate week/year if dates change
+  if (field === 'startDate' || field === 'due') {
+    const dateRef = new Date((req.taskData.startDate || req.taskData.due) + 'T00:00:00');
+    if (!isNaN(dateRef)) {
+      req.taskData.week = getISOWeek(dateRef);
+      req.taskData.year = getISOWeekYear(dateRef);
+    }
+  }
+  try { await saveTaskRequestFS(req); } catch(e) { console.warn('apvEditField save failed', e); }
+}
+
 function renderMyTasks() {
   mtBuildMemberBar();
 
@@ -2893,7 +2950,24 @@ function renderMyTasks() {
       ${renderCards(arr)}
     </div>` : '';
 
+  // ── Pending task requests (member's own, awaiting approval) ──
+  const isViewingSelf = !mtCurrentMemberId || (currentUser && mtCurrentMemberId === currentUser.id);
+  const pendingReqs = (isViewingSelf && currentUser && !mtCurrentStatus) ? (db.taskRequests||[]).filter(r =>
+    r.status === 'pending' && r.type === 'newTask' &&
+    (r.requesterId === currentUser.id ||
+     (r.taskData?.memberIds||[]).includes(currentUser.id))
+  ) : [];
+
   let html = '';
+  if (pendingReqs.length) {
+    html += `<div class="mt-section">
+      <div class="mt-section-hdr mt-section-pending">
+        <span class="mt-sec-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>รอการอนุมัติ
+        <span class="mt-sec-count">${pendingReqs.length}</span>
+      </div>
+      ${pendingReqs.sort((a,b)=>b.ts-a.ts).map(r=>mtPendingCardHtml(r)).join('')}
+    </div>`;
+  }
   html += section('mt-section-overdue','<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>','เกินกำหนด',overdueGrp);
   html += section('mt-section-inprog','<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>','กำลังทำ',inProgGrp);
   html += section('mt-section-todo','<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r=".8" fill="currentColor"/><circle cx="3" cy="12" r=".8" fill="currentColor"/><circle cx="3" cy="18" r=".8" fill="currentColor"/></svg>','รอดำเนินการ',todoGrp);
@@ -5120,7 +5194,8 @@ function renderApprovals() {
     if (req.type === 'newTask') {
       const t = req.taskData || {};
       const mNames = (t.memberIds||[]).map(id=>{ const m=db.members.find(x=>x.id===id); return m?m.name:id; }).join(', ')||'—';
-      const pBadge = t.priority==='High'?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:3px;vertical-align:middle"></span>':t.priority==='Medium'?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:3px;vertical-align:middle"></span>':'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:3px;vertical-align:middle"></span>';
+      const requester = db.members.find(m => m.id === req.requesterId);
+      const reqName = requester ? requester.name : '—';
       return `
       <div class="apv-card">
         <div class="apv-card-head">
@@ -5129,17 +5204,54 @@ function renderApprovals() {
           <div style="font-size:11px;color:var(--gray-400)">${fmtTs(req.ts)}</div>
         </div>
         <div class="apv-card-body">
-          <div class="apv-meta">
+          <div class="apv-meta" style="margin-bottom:8px">
+            <span><svg style="width:12px;height:12px;vertical-align:-1px;margin-right:3px;opacity:.6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>ผู้ขอ: <strong>${reqName}</strong></span>
             <span><svg style="width:12px;height:12px;vertical-align:-1px;margin-right:3px;opacity:.6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>ผู้รับผิดชอบ: <strong>${mNames}</strong></span>
-            <span>${pBadge} Priority: <strong>${t.priority||'—'}</strong></span>
-            <span><svg style="width:12px;height:12px;vertical-align:-1px;margin-right:3px;opacity:.6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>เริ่ม: <strong>${formatDate(t.startDate)}</strong></span>
-            <span><svg style="width:12px;height:12px;vertical-align:-1px;margin-right:3px;opacity:.6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>สิ้นสุด: <strong>${formatDate(t.due)}</strong></span>
-            <span><svg style="width:12px;height:12px;vertical-align:-1px;margin-right:3px;opacity:.6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>สถานะ: <strong>${t.status||'—'}</strong></span>
           </div>
-          ${t.desc?`<div style="font-size:13px;color:var(--gray-600);padding:8px 0;border-top:1px solid var(--gray-100)">${t.desc}</div>`:''}
+        </div>
+        <div class="apv-edit-section">
+          <div class="apv-edit-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>แก้ไขก่อนอนุมัติได้ (เรียลไทม์)</div>
+          <div class="apv-field-row">
+            <div class="apv-field-group" style="flex:2;min-width:200px">
+              <label class="apv-field-label">ชื่องาน</label>
+              <input class="apv-edit-field" type="text" value="${(t.title||'').replace(/"/g,'&quot;')}" onchange="apvEditField('${req.id}','title',this.value)" placeholder="ชื่องาน">
+            </div>
+            <div class="apv-field-group" style="min-width:120px;max-width:160px">
+              <label class="apv-field-label">Priority</label>
+              <select class="apv-edit-field" onchange="apvEditField('${req.id}','priority',this.value)">
+                <option value="Low"${(t.priority||'Low')==='Low'?' selected':''}>Low</option>
+                <option value="Medium"${t.priority==='Medium'?' selected':''}>Medium</option>
+                <option value="High"${t.priority==='High'?' selected':''}>High</option>
+              </select>
+            </div>
+            <div class="apv-field-group" style="min-width:120px;max-width:160px">
+              <label class="apv-field-label">สถานะ</label>
+              <select class="apv-edit-field" onchange="apvEditField('${req.id}','status',this.value)">
+                <option value="Todo"${(t.status||'Todo')==='Todo'?' selected':''}>Todo</option>
+                <option value="In Progress"${t.status==='In Progress'?' selected':''}>In Progress</option>
+                <option value="On Hold"${t.status==='On Hold'?' selected':''}>On Hold</option>
+              </select>
+            </div>
+          </div>
+          <div class="apv-field-row" style="margin-top:8px">
+            <div class="apv-field-group" style="min-width:140px">
+              <label class="apv-field-label">วันเริ่มต้น</label>
+              <input class="apv-edit-field" type="date" value="${t.startDate||''}" onchange="apvEditField('${req.id}','startDate',this.value)">
+            </div>
+            <div class="apv-field-group" style="min-width:140px">
+              <label class="apv-field-label">วันสิ้นสุด</label>
+              <input class="apv-edit-field" type="date" value="${t.due||''}" onchange="apvEditField('${req.id}','due',this.value)">
+            </div>
+          </div>
+          <div class="apv-field-row" style="margin-top:8px">
+            <div class="apv-field-group" style="flex:1">
+              <label class="apv-field-label">รายละเอียด</label>
+              <textarea class="apv-edit-field" onchange="apvEditField('${req.id}','desc',this.value)" placeholder="รายละเอียดงาน (ถ้ามี)">${(t.desc||'').replace(/</g,'&lt;')}</textarea>
+            </div>
+          </div>
         </div>
         <div class="apv-actions">
-          <span class="apv-note">กรุณาตรวจสอบข้อมูลงานก่อนอนุมัติ</span>
+          <span class="apv-note">ตรวจสอบ/แก้ไขข้อมูลด้านบนแล้วอนุมัติ</span>
           <button class="btn btn-danger btn-sm" onclick="rejectRequest('${req.id}')">✕ ปฏิเสธ</button>
           <button class="btn btn-success btn-sm" onclick="approveNewTask('${req.id}')">✓ อนุมัติสร้างงาน</button>
         </div>
