@@ -2405,29 +2405,50 @@ function wmUpdateStats() {
   document.getElementById('wm-s-overdue').textContent = all.filter(t=>isOverdue(t.due,t.status)).length;
 }
 
+function wmMembersWithTasks() {
+  // Only show members who have at least 1 task assigned (excludes CEO/approver-only roles with no tasks)
+  return db.members.filter(m => db.tasks.some(t => getTaskMemberIds(t).includes(m.id)));
+}
+
 function wmBuildMemberRow() {
-  const members = db.members;
+  const allMembers = db.members;
+  const visMembers = wmMembersWithTasks();
+  if (!visMembers.length) return;
+  // If current index points to a member with no tasks, snap to first visible member
+  const curMember = allMembers[wmCurrentMemberIdx];
+  if (!curMember || !visMembers.includes(curMember)) {
+    wmCurrentMemberIdx = allMembers.indexOf(visMembers[0]);
+  }
   const row = document.getElementById('wm-member-row');
   if (!row) return;
-  let html = members.map((m,i)=>{
+  let html = visMembers.map((m)=>{
+    const i = allMembers.indexOf(m);
     const active = i===wmCurrentMemberIdx ? 'wm-active' : '';
-    const init = (m.name||'?').charAt(0).toUpperCase();
     const avatarBg = active ? 'rgba(255,255,255,.25)' : AVATAR_GRAY;
     const avatarContent = m.photo
       ? `<img src="${m.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">`
-      : init;
+      : (m.name||'?').charAt(0).toUpperCase();
     return `<div class="wm-chip ${active}" onclick="wmSelectMember(${i})">
       <div class="wm-avatar" style="background:${avatarBg};overflow:${m.photo?'hidden':'visible'}">${avatarContent}</div>
       ${m.name||'—'}
     </div>`;
   }).join('');
-  html += `<span class="wm-nav-prog" id="wm-nav-prog">${wmCurrentMemberIdx+1} / ${members.length}</span>`;
+  const curPos = visMembers.indexOf(allMembers[wmCurrentMemberIdx]) + 1;
+  html += `<span class="wm-nav-prog" id="wm-nav-prog">${curPos} / ${visMembers.length}</span>`;
   html += `<button class="wm-nav-btn" onclick="wmNextMember()">ถัดไป →</button>`;
   row.innerHTML = html;
 }
 
 function wmSelectMember(idx) { wmCurrentMemberIdx=idx; wmBuildMemberRow(); wmRenderMemberReport(); }
-function wmNextMember() { wmCurrentMemberIdx=(wmCurrentMemberIdx+1)%Math.max(db.members.length,1); wmBuildMemberRow(); wmRenderMemberReport(); }
+function wmNextMember() {
+  const vis = wmMembersWithTasks();
+  if (!vis.length) return;
+  const curMember = db.members[wmCurrentMemberIdx];
+  const curPos = vis.indexOf(curMember);
+  const nextMember = vis[(curPos + 1) % vis.length];
+  wmCurrentMemberIdx = db.members.indexOf(nextMember);
+  wmBuildMemberRow(); wmRenderMemberReport();
+}
 
 function wmPriClass(p) { return p==='High'?'wm-pri-high':p==='Low'?'wm-pri-low':'wm-pri-med'; }
 
