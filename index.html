@@ -5430,16 +5430,56 @@ function renderMyRequests() {
       title = req.taskTitle || '—';
       detail = `${formatDate(req.oldStartDate)} – ${formatDate(req.oldDueDate)} → ${formatDate(req.newStartDate)} – ${formatDate(req.newDueDate)}`;
     }
+    const isEditable = req.type === 'newTask' && req.status === 'pending';
+    const eid = `myreq-edit-${req.id}`;
+    const priOpts = req.taskData ? ['High','Medium','Low'].map(p=>`<option value="${p}" ${(req.taskData.priority||'Medium')===p?'selected':''}>${p}</option>`).join('') : '';
+    const statusOpts = req.taskData ? ['Todo','In Progress','On Hold'].map(s=>`<option value="${s}" ${(req.taskData.status||'Todo')===s?'selected':''}>${s}</option>`).join('') : '';
     return `<div class="myreq-card status-${statusClass}">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
         <span class="myreq-type-badge">${typeLabel}</span>
-        <span class="myreq-status ${statusClass}">${statusLabel}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${isEditable ? `<button class="mt-pend-edit-btn" onclick="mrToggleEdit('${req.id}',this)" title="แก้ไขก่อนอนุมัติ"><svg style="width:10px;height:10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> แก้ไข</button>` : ''}
+          <span class="myreq-status ${statusClass}">${statusLabel}</span>
+        </div>
       </div>
-      <div class="myreq-title">${title}</div>
+      <div class="myreq-title" id="${eid}-title">${title}</div>
       <div class="myreq-meta">
-        ${detail ? `<span>${detail}</span>` : ''}
+        ${detail ? `<span id="${eid}-detail">${detail}</span>` : ''}
         <span>ส่งเมื่อ: ${fmtTs(req.ts)}</span>
       </div>
+      ${isEditable && req.taskData ? `<div id="${eid}" class="mt-pend-edit-drawer" hidden style="margin-top:4px">
+        <div class="apv-edit-hint"><svg style="width:11px;height:11px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> แก้ไขรายละเอียดงาน (บันทึกอัตโนมัติ)</div>
+        <div class="apv-field-row">
+          <div class="apv-field-group" style="flex:2;min-width:180px">
+            <label class="apv-field-label">ชื่องาน</label>
+            <input class="apv-edit-field" value="${(req.taskData.title||'').replace(/"/g,'&quot;')}" onchange="reqEditField('${req.id}','title',this.value,this);mrRefreshDetail('${req.id}')">
+          </div>
+          <div class="apv-field-group" style="min-width:110px">
+            <label class="apv-field-label">Priority</label>
+            <select class="apv-edit-field" onchange="reqEditField('${req.id}','priority',this.value,this);mrRefreshDetail('${req.id}')">${priOpts}</select>
+          </div>
+        </div>
+        <div class="apv-field-row" style="margin-top:8px">
+          <div class="apv-field-group">
+            <label class="apv-field-label">วันเริ่ม</label>
+            <input type="date" class="apv-edit-field" value="${req.taskData.startDate||''}" onchange="reqEditField('${req.id}','startDate',this.value,this);mrRefreshDetail('${req.id}')">
+          </div>
+          <div class="apv-field-group">
+            <label class="apv-field-label">วันสิ้นสุด</label>
+            <input type="date" class="apv-edit-field" value="${req.taskData.due||''}" onchange="reqEditField('${req.id}','due',this.value,this);mrRefreshDetail('${req.id}')">
+          </div>
+          <div class="apv-field-group" style="min-width:110px">
+            <label class="apv-field-label">สถานะ</label>
+            <select class="apv-edit-field" onchange="reqEditField('${req.id}','status',this.value,this)">${statusOpts}</select>
+          </div>
+        </div>
+        <div class="apv-field-row" style="margin-top:8px">
+          <div class="apv-field-group" style="flex:1">
+            <label class="apv-field-label">รายละเอียด</label>
+            <textarea class="apv-edit-field" rows="2" onchange="reqEditField('${req.id}','desc',this.value,this)">${(req.taskData.desc||'').replace(/</g,'&lt;')}</textarea>
+          </div>
+        </div>
+      </div>` : ''}
     </div>`;
   }).join('');
 }
@@ -5448,6 +5488,26 @@ function fmtTs(ts) {
   if (!ts) return '—';
   const d = new Date(ts);
   return d.toLocaleDateString('th-TH',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+}
+
+function mrToggleEdit(reqId, btn) {
+  const el = document.getElementById(`myreq-edit-${reqId}`);
+  if (!el) return;
+  el.hidden = !el.hidden;
+  if (btn) { btn.style.color = el.hidden ? '' : 'var(--primary)'; btn.style.borderColor = el.hidden ? '' : 'var(--primary)'; }
+}
+
+function mrRefreshDetail(reqId) {
+  const req = db.taskRequests.find(r => r.id === reqId);
+  if (!req || !req.taskData) return;
+  const titleEl = document.getElementById(`myreq-edit-${reqId}-title`);
+  if (titleEl) titleEl.textContent = req.taskData.title || '—';
+  const detailEl = document.getElementById(`myreq-edit-${reqId}-detail`);
+  if (detailEl) {
+    const due = req.taskData.due ? `ส่งงาน: ${formatDate(req.taskData.due)}` : '';
+    const pri = req.taskData.priority ? `Priority: ${req.taskData.priority}` : '';
+    detailEl.textContent = [due, pri].filter(Boolean).join(' · ');
+  }
 }
 
 async function approveNewTask(reqId) {
