@@ -431,6 +431,11 @@
   .apv-edit-field { width:100%; padding:7px 10px; border:1.5px solid var(--gray-200); border-radius:8px; font-size:13px; font-family:inherit; background:#fff; color:var(--gray-700); box-sizing:border-box; transition:border-color .15s; }
   .apv-edit-field:focus { border-color:var(--primary); outline:none; }
   textarea.apv-edit-field { resize:vertical; min-height:54px; line-height:1.5; }
+  /* ── Pending card: requester edit drawer ── */
+  .mt-pend-edit-btn { background:none; border:1px solid var(--gray-200); border-radius:6px; font-size:11px; font-weight:600; color:var(--gray-400); padding:2px 8px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:all .15s; }
+  .mt-pend-edit-btn:hover { border-color:var(--primary); color:var(--primary); }
+  .mt-pend-edit-drawer { padding:10px 0 2px; border-top:1px dashed var(--gray-100); margin-top:8px; }
+  .mt-pend-edit-drawer .apv-edit-hint { margin:0 0 8px; font-size:10.5px; }
   /* phone: tighter date bar */
   @media(max-width:480px){
     .mt-date-input { max-width:unset; font-size:12px; padding:5px 8px; }
@@ -1834,7 +1839,7 @@
       <div class="modal-footer">
         <button class="btn btn-danger" id="task-delete-btn" onclick="deleteCurrentTask()" style="display:none;margin-right:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> ลบงาน</button>
         <button class="btn btn-outline" onclick="requestCloseTaskModal()">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="saveTask()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> บันทึก</button>
+        <button class="btn btn-primary" id="task-save-btn" onclick="saveTask()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> บันทึก</button>
       </div>
     </div>
   </div>
@@ -2842,9 +2847,12 @@ function mtPendingCardHtml(req) {
   const subs = t.subtasks||[];
   const subDone = subs.filter(s=>s.status==='Done').length;
   const subPct  = subs.length ? Math.round(subDone/subs.length*100) : 0;
+  const eid = `pend-edit-${req.id}`;
+  const priOpts = ['High','Medium','Low'].map(p=>`<option value="${p}" ${(t.priority||'Medium')===p?'selected':''}>${p}</option>`).join('');
+  const statusOpts = ['Todo','In Progress','On Hold'].map(s=>`<option value="${s}" ${(t.status||'Todo')===s?'selected':''}>${s}</option>`).join('');
   return `<div class="mt-card mt-pending-card">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px">
-      <div class="mt-card-title" style="opacity:.8">${t.title||'—'}</div>
+      <div class="mt-card-title" id="${eid}-title" style="opacity:.8">${t.title||'—'}</div>
       <span class="mt-pending-badge"><svg style="width:10px;height:10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>รอการอนุมัติ</span>
     </div>
     ${t.desc?`<div style="font-size:12px;color:var(--gray-400);margin-bottom:6px;line-height:1.4">${t.desc}</div>`:''}
@@ -2854,9 +2862,80 @@ function mtPendingCardHtml(req) {
       <div style="display:flex;align-items:center;gap:8px">
         ${t.priority?`<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${priColor};flex-shrink:0"></span>`:''}
         <span class="mt-card-date" style="opacity:.7">${dateStr||'—'}</span>
+        <button class="mt-pend-edit-btn" onclick="mtTogglePendEdit('${req.id}',this)" title="แก้ไขก่อนอนุมัติ">
+          <svg style="width:10px;height:10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> แก้ไข
+        </button>
+      </div>
+    </div>
+    <div id="${eid}" class="mt-pend-edit-drawer" hidden>
+      <div class="apv-edit-hint"><svg style="width:11px;height:11px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> แก้ไขรายละเอียดงาน (บันทึกอัตโนมัติ)</div>
+      <div class="apv-field-row">
+        <div class="apv-field-group" style="flex:2;min-width:180px">
+          <label class="apv-field-label">ชื่องาน</label>
+          <input class="apv-edit-field" value="${(t.title||'').replace(/"/g,'&quot;')}" onchange="reqEditField('${req.id}','title',this.value,this)">
+        </div>
+        <div class="apv-field-group" style="min-width:110px">
+          <label class="apv-field-label">Priority</label>
+          <select class="apv-edit-field" onchange="reqEditField('${req.id}','priority',this.value,this)">${priOpts}</select>
+        </div>
+      </div>
+      <div class="apv-field-row" style="margin-top:8px">
+        <div class="apv-field-group">
+          <label class="apv-field-label">วันเริ่ม</label>
+          <input type="date" class="apv-edit-field" value="${t.startDate||''}" onchange="reqEditField('${req.id}','startDate',this.value,this)">
+        </div>
+        <div class="apv-field-group">
+          <label class="apv-field-label">วันสิ้นสุด</label>
+          <input type="date" class="apv-edit-field" value="${t.due||''}" onchange="reqEditField('${req.id}','due',this.value,this)">
+        </div>
+        <div class="apv-field-group" style="min-width:110px">
+          <label class="apv-field-label">สถานะ</label>
+          <select class="apv-edit-field" onchange="reqEditField('${req.id}','status',this.value,this)">${statusOpts}</select>
+        </div>
+      </div>
+      <div class="apv-field-row" style="margin-top:8px">
+        <div class="apv-field-group" style="flex:1">
+          <label class="apv-field-label">รายละเอียด</label>
+          <textarea class="apv-edit-field" rows="2" onchange="reqEditField('${req.id}','desc',this.value,this)">${(t.desc||'').replace(/</g,'&lt;')}</textarea>
+        </div>
       </div>
     </div>
   </div>`;
+}
+
+function mtTogglePendEdit(reqId, btn) {
+  const el = document.getElementById(`pend-edit-${reqId}`);
+  if (!el) return;
+  el.hidden = !el.hidden;
+  if (btn) btn.style.color = el.hidden ? '' : 'var(--primary)';
+  if (btn) btn.style.borderColor = el.hidden ? '' : 'var(--primary)';
+}
+
+async function reqEditField(reqId, field, value, el) {
+  const req = db.taskRequests.find(r => r.id === reqId);
+  if (!req || !req.taskData) return;
+  if (field === 'title') {
+    req.taskTitle = value;
+    const titleEl = document.getElementById(`pend-edit-${reqId}-title`);
+    if (titleEl) titleEl.textContent = value || '—';
+  }
+  req.taskData[field] = value;
+  if (field === 'startDate' || field === 'due') {
+    const dateRef = new Date((req.taskData.startDate || req.taskData.due) + 'T00:00:00');
+    if (!isNaN(dateRef)) {
+      req.taskData.week = getISOWeek(dateRef);
+      req.taskData.year = getISOWeekYear(dateRef);
+    }
+  }
+  if (el) el.style.borderColor = 'var(--primary)';
+  try {
+    await saveTaskRequestFS(req);
+    if (el) setTimeout(() => { el.style.borderColor = ''; }, 1000);
+  } catch(e) {
+    console.warn('reqEditField save failed', e);
+    toast('บันทึกไม่สำเร็จ','error');
+    if (el) el.style.borderColor = '#ef4444';
+  }
 }
 
 async function apvEditField(reqId, field, value) {
@@ -3317,7 +3396,9 @@ function unsavedSave()    { document.getElementById('unsaved-overlay').style.dis
 function unsavedCancel()  { document.getElementById('unsaved-overlay').style.display='none'; }
 function unsavedDiscard() { _forceCloseTaskModal(); }
 
+let _saveTaskBusy = false;
 async function saveTask() {
+  if (_saveTaskBusy) return;
   const title      = document.getElementById('f-title').value.trim();
   const fStatus    = document.getElementById('f-status').value;
   const fStartDate = document.getElementById('f-start-date').value;
@@ -3330,6 +3411,12 @@ async function saveTask() {
   if (!fStartDate) { toast('กรุณาเลือกวันที่เริ่มต้น','error'); document.getElementById('f-start-date').focus(); return; }
   if (!fDueDate)   { toast('กรุณาเลือกวันที่สิ้นสุด','error'); document.getElementById('f-due').focus(); return; }
   if (fDueDate < fStartDate) { toast('วันสิ้นสุดต้องไม่ก่อนวันเริ่มต้น','error'); document.getElementById('f-due').focus(); return; }
+
+  // Lock button to prevent double-submit
+  _saveTaskBusy = true;
+  const _saveBtnEl = document.getElementById('task-save-btn');
+  if (_saveBtnEl) { _saveBtnEl.disabled = true; _saveBtnEl.style.opacity = '0.6'; }
+  const _unlockSave = () => { _saveTaskBusy = false; if (_saveBtnEl) { _saveBtnEl.disabled = false; _saveBtnEl.style.opacity = ''; } };
 
   // Auto-compute week/year from dates
   const dateRef = new Date(fStartDate + 'T00:00:00');
@@ -3437,6 +3524,7 @@ async function saveTask() {
         _forceCloseTaskModal();
         toast('ส่งคำขอเปลี่ยนวันแล้ว รอหัวหน้าอนุมัติ','success');
       } catch(e) { toast('ส่งคำขอไม่สำเร็จ','error'); }
+      _unlockSave();
       return;
     }
   }
@@ -3462,6 +3550,7 @@ async function saveTask() {
       _forceCloseTaskModal();
       toast('ส่งคำขอสร้างงานแล้ว รอหัวหน้าอนุมัติ','success');
     } catch(e) { toast('ส่งคำขอไม่สำเร็จ','error'); }
+    _unlockSave();
     return;
   }
 
@@ -3504,6 +3593,7 @@ async function saveTask() {
     }
 
     _forceCloseTaskModal();
+    _unlockSave();
     toast('อัปเดตงานเรียบร้อย','success');
     if (_chState.currentId) {
       const activeCh = db.challenges.find(c => c.id === _chState.currentId);
@@ -3512,7 +3602,7 @@ async function saveTask() {
     if (document.getElementById('ch-calendar-panel') && document.getElementById('ch-calendar-panel').style.display !== 'none') {
       renderCalendar();
     }
-  } catch(e) { toast('บันทึกไม่สำเร็จ กรุณาลองใหม่','error'); }
+  } catch(e) { _unlockSave(); toast('บันทึกไม่สำเร็จ กรุณาลองใหม่','error'); }
 }
 
 // ── History logger ─────────────────────────────────────
