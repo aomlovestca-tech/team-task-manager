@@ -2488,6 +2488,41 @@ function wmSection(cls, icon, title, tasks, emptyMsg, showNextBadge) {
   </div>`;
 }
 
+function wmPendingCard(req) {
+  const d = req.taskData || {};
+  const title = d.title || req.taskTitle || '—';
+  const priority = d.priority || '';
+  const startDate = d.startDate || '';
+  const due = d.due || '';
+  let dateStr = '';
+  if (startDate && due && startDate !== due) dateStr = formatDate(startDate) + ' – ' + formatDate(due);
+  else if (due) dateStr = formatDate(due);
+  else if (startDate) dateStr = formatDate(startDate);
+  const priClass = priority === 'High' ? 'wm-pri-high' : priority === 'Low' ? 'wm-pri-low' : 'wm-pri-med';
+  return `<div class="wm-task-card" style="border-left:2px dashed var(--gray-300);opacity:.85">
+    <div class="wm-task-num">·</div>
+    <div class="wm-task-body">
+      <div class="wm-task-title">${title}</div>
+      ${d.desc ? `<div class="wm-task-desc">${d.desc}</div>` : ''}
+      <div class="wm-task-meta">
+        ${priority ? `<span class="wm-pri ${priClass}">${priority}</span>` : ''}
+        ${dateStr ? `<span class="wm-due"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${dateStr}</span>` : ''}
+        <span style="background:var(--gray-100);color:var(--gray-400);font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;border:1px dashed var(--gray-300)">⏳ รอการอนุมัติ</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function wmPendingSection(reqs) {
+  if (!reqs.length) return '';
+  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  const body = reqs.map(r => wmPendingCard(r)).join('');
+  return `<div class="wm-section wm-pending wm-full" style="border:1px dashed var(--gray-200);background:var(--gray-50)">
+    <div class="wm-sec-head"><span class="wm-sec-icon" style="color:var(--gray-400)">${icon}</span><span class="wm-sec-title" style="color:var(--gray-500)">รอการอนุมัติ · Pending Approval</span><span class="wm-sec-count" style="background:var(--gray-100);color:var(--gray-500)">${reqs.length}</span></div>
+    <div class="wm-task-list">${body}</div>
+  </div>`;
+}
+
 function wmRenderMemberReport() {
   const area = document.getElementById('wm-report-area');
   if (!area) return;
@@ -2499,6 +2534,7 @@ function wmRenderMemberReport() {
 
   const _closedIds = closedChallengeTaskIds();
   const myTasks = db.tasks.filter(t=>!_closedIds.has(t.id)&&getTaskMemberIds(t).includes(mid));
+  const myPending = (db.taskRequests||[]).filter(r => r.status === 'pending' && r.requestedBy === mid);
   const {mon, sun}         = wmGetWeekBounds(0);
   const {mon:nextMon, sun:nextSun} = wmGetWeekBounds(1);
   const {mon:prevMon, sun:prevSun} = wmGetWeekBounds(-1);
@@ -2582,10 +2618,12 @@ function wmRenderMemberReport() {
       ${nextWeek.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:#7c3aed">${nextWeek.length}</div><div class="wm-mstat-label">สัปดาห์หน้า</div></div>`:''}
       ${upcoming.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:#0891b2">${upcoming.length}</div><div class="wm-mstat-label">กำลังจะมาถึง</div></div>`:''}
       ${overdue.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:#dc2626">${overdue.length}</div><div class="wm-mstat-label">เกินกำหนด</div></div>`:''}
+      ${myPending.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:var(--gray-400)">${myPending.length}</div><div class="wm-mstat-label">รออนุมัติ</div></div>`:''}
     </div>
-  </div>`;
+  </div>`
 
   const grid = `<div class="wm-grid">
+    ${wmPendingSection(myPending)}
     ${wmSection('wm-done',   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>','เสร็จแล้ว · Done',              done,         '— ไม่มีงานที่เสร็จ —')}
     ${wmSection('wm-inprog', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>','กำลังทำ · In Progress',         inprog,       '— ไม่มีงานที่กำลังดำเนินการ —')}
     ${wmSection('wm-todo',   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/></svg>','รอดำเนินการสัปดาห์นี้ · To Do', todoThisWeek,'— ไม่มีงานรอดำเนินการ —')}
