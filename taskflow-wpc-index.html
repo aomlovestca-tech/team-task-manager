@@ -4307,84 +4307,161 @@ function renderGoalPage() {
   const doneGoals    = goals.filter(g => g.status==='completed').length;
   const planGoals    = goals.filter(g => g.status==='planning'||g.status==='on-hold').length;
 
+  const STAT_DOT = { active:'#4d7c0f', completed:'#059669', planning:'#9ca3af', 'on-hold':'#f59e0b' };
+
   el.innerHTML = `
     <style>
-      .goal-filter-btn {
-        padding:5px 15px;border-radius:99px;border:1.5px solid var(--gray-200);
-        background:#fff;color:var(--gray-600);font-size:12px;font-weight:700;
-        cursor:pointer;transition:all .15s;white-space:nowrap;
+      /* ═══ GOAL PAGE — Weekly-style design ═══ */
+      .goal-wm-header {
+        background:#cefb59; color:#1a2e00;
+        padding:0 20px;
+        border-radius:var(--radius) var(--radius) 0 0;
+        margin:-20px -20px 0 -20px;
       }
-      .goal-filter-btn.active {
-        border-color:var(--primary);background:var(--primary);color:#fff;
+      .goal-wm-top {
+        display:flex; align-items:center; justify-content:space-between;
+        padding:14px 0 14px; gap:12px; flex-wrap:wrap;
       }
-      .goal-filter-btn.ch-active {
-        border-color:var(--primary);background:var(--primary-light);color:var(--primary);
+      .goal-wm-title { font-size:20px; font-weight:800; letter-spacing:-.3px; color:#1a2e00; }
+      .goal-wm-sub   { font-size:12px; color:#2d4800; margin-top:2px; }
+      .goal-year-badge {
+        background:#1a2e00; border-radius:20px; padding:3px 14px;
+        font-size:13px; font-weight:800; color:#cefb59; letter-spacing:.3px;
       }
+      .goal-filter-row {
+        display:flex; gap:6px; align-items:center; flex-wrap:wrap;
+        padding:10px 20px; background:#fff; border-bottom:1px solid var(--gray-100);
+        margin:0 -20px;
+      }
+      .goal-filter-label { font-size:11px; font-weight:700; color:var(--gray-400); letter-spacing:.05em; }
+      .goal-pill {
+        padding:5px 14px; border-radius:99px; border:1.5px solid var(--gray-200);
+        background:#fff; color:var(--gray-600); font-size:12px; font-weight:700;
+        cursor:pointer; transition:all .15s; white-space:nowrap;
+      }
+      .goal-pill:hover { border-color:#4d7c0f; color:#1a2e00; }
+      .goal-pill.gp-active  { background:#1a2e00; border-color:#1a2e00; color:#cefb59; }
+      .goal-pill.gp-ch-active { background:#f0fdf4; border-color:#4d7c0f; color:#1a2e00; }
+      .goal-stat-row {
+        display:flex; gap:8px; padding:12px 20px 0;
+        flex-wrap:wrap; align-items:center;
+        background:#fff; margin:0 -20px;
+        border-bottom:1px solid var(--gray-100);
+        padding-bottom:10px;
+      }
+      .goal-stat-chip {
+        display:flex; align-items:center; gap:6px;
+        background:var(--gray-50); border:1px solid var(--gray-200);
+        border-radius:20px; padding:5px 12px; font-size:12px; cursor:default;
+      }
+      .goal-stat-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+      .goal-stat-num { font-weight:800; font-size:14px; }
+      /* Summary WSB tiles */
+      .goal-wsb-row {
+        display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;
+      }
+      .goal-wsb-item {
+        background:#fff; border-radius:10px; padding:14px; box-shadow:var(--shadow); text-align:center;
+      }
+      .goal-wsb-num   { font-size:22px; font-weight:800; }
+      .goal-wsb-label { font-size:11px; color:var(--gray-400); margin-top:3px; }
+      /* Channel cards */
       .goal-ch-card {
-        background:#fff;border-radius:14px;border:1px solid var(--gray-100);
-        box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden;cursor:pointer;
-        transition:box-shadow .15s,transform .15s;
+        background:#fff; border-radius:14px; border:1px solid var(--gray-100);
+        box-shadow:0 1px 4px rgba(0,0,0,.07); overflow:hidden; cursor:pointer;
+        transition:box-shadow .15s, transform .15s;
       }
-      .goal-ch-card:hover { box-shadow:0 6px 24px rgba(124,58,237,.18); transform:translateY(-2px); }
+      .goal-ch-card:hover { box-shadow:0 6px 24px rgba(0,0,0,.13); transform:translateY(-2px); }
+      .goal-ch-accent { height:4px; background:#cefb59; }
+      /* Status dot in goal list rows */
+      .goal-row-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
     </style>
 
-    <div style="padding:20px 24px 32px">
-      <!-- Year + Quarter row -->
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
-        <span style="font-size:11px;font-weight:700;color:var(--gray-400);letter-spacing:.05em">ปี</span>
-        ${[2026,2027].map(y=>`
-          <button class="goal-filter-btn${selYear===y?' active':''}" onclick="goalSetFilter('year',${y})">${y}</button>
-        `).join('')}
-        <div style="width:1px;height:22px;background:var(--gray-200);margin:0 4px"></div>
-        <span style="font-size:11px;font-weight:700;color:var(--gray-400);letter-spacing:.05em">Quarter</span>
-        <button class="goal-filter-btn${selQ===null?' active':''}" onclick="goalSetFilter('quarter',null)">ทั้งหมด</button>
-        ${QUARTERS.map(q=>`
-          <button class="goal-filter-btn${selQ===q?' active':''}" onclick="goalSetFilter('quarter','${q}')">${q}</button>
-        `).join('')}
-        ${currentUser&&(currentUser.role==='admin'||currentUser.role==='manager')?`
-          <button class="btn btn-primary" onclick="openGoalCreateModal()" style="margin-left:auto;font-size:13px;display:flex;align-items:center;gap:5px">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            สร้าง Goal
-          </button>`:``}
+    <!-- ══ LIME HEADER ══ -->
+    <div class="goal-wm-header">
+      <div class="goal-wm-top">
+        <div>
+          <div class="goal-wm-title">⭐ Goal</div>
+          <div class="goal-wm-sub">เป้าหมายและแผนงานของทีม</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="goal-year-badge">${selYear}</span>
+          ${currentUser&&(currentUser.role==='admin'||currentUser.role==='manager')?`
+            <button class="btn" style="background:#1a2e00;color:#cefb59;border:none;font-weight:700;font-size:13px" onclick="openGoalCreateModal()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              สร้าง Goal
+            </button>`:``}
+        </div>
       </div>
+    </div>
 
-      <!-- Channel chips row -->
+    <!-- ══ FILTER ROW ══ -->
+    <div class="goal-filter-row">
+      <span class="goal-filter-label">ปี</span>
+      ${[2026,2027].map(y=>`
+        <button class="goal-pill${selYear===y?' gp-active':''}" onclick="goalSetFilter('year',${y})">${y}</button>
+      `).join('')}
+      <div style="width:1px;height:20px;background:var(--gray-200);margin:0 4px"></div>
+      <span class="goal-filter-label">Quarter</span>
+      <button class="goal-pill${selQ===null?' gp-active':''}" onclick="goalSetFilter('quarter',null)">ทั้งหมด</button>
+      ${QUARTERS.map(q=>`
+        <button class="goal-pill${selQ===q?' gp-active':''}" onclick="goalSetFilter('quarter','${q}')">${q}</button>
+      `).join('')}
+    </div>
+
+    <!-- ══ STAT CHIPS ROW ══ -->
+    <div class="goal-stat-row">
+      <div class="goal-stat-chip">
+        <span class="goal-stat-dot" style="background:#1a2e00"></span>
+        <span>Goal</span>
+        <span class="goal-stat-num">${totalGoals}</span>
+      </div>
+      <div class="goal-stat-chip">
+        <span class="goal-stat-dot" style="background:#4d7c0f"></span>
+        <span>กำลังดำเนินการ</span>
+        <span class="goal-stat-num" style="color:#1a2e00">${activeGoals}</span>
+      </div>
+      <div class="goal-stat-chip">
+        <span class="goal-stat-dot" style="background:#059669"></span>
+        <span>เสร็จสิ้น</span>
+        <span class="goal-stat-num" style="color:#059669">${doneGoals}</span>
+      </div>
+      <div class="goal-stat-chip">
+        <span class="goal-stat-dot" style="background:#9ca3af"></span>
+        <span>วางแผน</span>
+        <span class="goal-stat-num" style="color:var(--gray-500)">${planGoals}</span>
+      </div>
+    </div>
+
+    <div style="padding:20px 24px 32px">
+      <!-- ══ CHANNEL FILTER CHIPS ══ -->
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px">
-        <button class="goal-filter-btn${selCh===null?' ch-active':''}" onclick="goalSetFilter('channel',null)">
+        <button class="goal-pill${selCh===null?' gp-ch-active':''}" onclick="goalSetFilter('channel',null)">
           ทุกช่องทาง <span style="font-weight:400">${totalGoals}</span>
         </button>
         ${GOAL_CHANNELS.map(ch=>`
-          <button class="goal-filter-btn${selCh===ch?' ch-active':''}" onclick="goalSetFilter('channel','${ch}')">
+          <button class="goal-pill${selCh===ch?' gp-ch-active':''}" onclick="goalSetFilter('channel','${ch}')">
             ${ch} <span style="font-weight:400">${countByCh[ch]||0}</span>
           </button>
         `).join('')}
       </div>
 
-      <!-- Summary stat row -->
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px">
+      <!-- ══ SUMMARY WSB TILES ══ -->
+      <div class="goal-wsb-row">
         ${[
-          { label:'Goal ทั้งหมด',   val:totalGoals,  bg:'var(--primary-faint)', color:'var(--primary)',
-            icon:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 0 2-2h11' },
-          { label:'กำลังดำเนินการ', val:activeGoals, bg:'#dbeafe', color:'#1d4ed8',
-            icon:'M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83' },
-          { label:'เสร็จสิ้น',      val:doneGoals,   bg:'#d1fae5', color:'#065f46',
-            icon:'M20 6L9 17l-5-5' },
-          { label:'วางแผน/พักไว้',  val:planGoals,   bg:'#f3f4f6', color:'var(--gray-600)',
-            icon:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
+          { label:'Goal ทั้งหมด',   val:totalGoals,  color:'#1a2e00' },
+          { label:'กำลังดำเนินการ', val:activeGoals, color:'#4d7c0f' },
+          { label:'เสร็จสิ้น',      val:doneGoals,   color:'#059669' },
+          { label:'วางแผน/พักไว้',  val:planGoals,   color:'var(--gray-500)' },
         ].map(s=>`
-          <div style="background:${s.bg};border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px">
-            <div style="width:36px;height:36px;border-radius:10px;background:${s.color}1a;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${s.color}" stroke-width="2"><path d="${s.icon}"/></svg>
-            </div>
-            <div>
-              <div style="font-size:22px;font-weight:800;color:${s.color};line-height:1">${s.val}</div>
-              <div style="font-size:11px;color:var(--gray-500);margin-top:2px;white-space:nowrap">${s.label}</div>
-            </div>
+          <div class="goal-wsb-item">
+            <div class="goal-wsb-num" style="color:${s.color}">${s.val}</div>
+            <div class="goal-wsb-label">${s.label}</div>
           </div>
         `).join('')}
       </div>
 
-      <!-- 8-Channel Cards Grid -->
+      <!-- ══ 8-CHANNEL CARDS ══ -->
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
         ${GOAL_CHANNELS.filter(ch => !selCh || selCh===ch).map(ch => {
           const chGoals  = goals.filter(g => g.channel === ch);
@@ -4396,15 +4473,12 @@ function renderGoalPage() {
 
           return `
             <div class="goal-ch-card" onclick="goalSetFilter('channel','${ch}')">
-              <!-- Top accent bar -->
-              <div style="height:4px;background:var(--primary)"></div>
-
+              <div class="goal-ch-accent"></div>
               <div style="padding:16px 18px 0">
                 <!-- Header: logo + name + pct -->
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
                   <div style="display:flex;align-items:center;gap:10px">
-                    <!-- Logo mark -->
-                    <div style="width:38px;height:38px;border-radius:10px;background:var(--primary-faint);border:1.5px solid var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                    <div style="width:38px;height:38px;border-radius:10px;background:#f0fdf4;border:1.5px solid #bbf7d0;display:flex;align-items:center;justify-content:center;flex-shrink:0">
                       ${_chLogoHTML(ch)}
                     </div>
                     <div>
@@ -4412,29 +4486,32 @@ function renderGoalPage() {
                       <div style="font-size:11px;color:var(--gray-400)">${total} Goal${total!==1?'s':''}</div>
                     </div>
                   </div>
-                  <div style="font-size:14px;font-weight:800;color:var(--primary)">${avgPct}%</div>
+                  <div style="font-size:14px;font-weight:800;color:#1a2e00">${avgPct}%</div>
                 </div>
 
                 <!-- Progress bar -->
                 <div style="margin-bottom:14px">
                   <div class="progress-bar">
-                    <div class="progress-fill" style="width:${avgPct}%"></div>
+                    <div class="progress-fill" style="width:${avgPct}%;background:#4d7c0f"></div>
                   </div>
                 </div>
 
-                <!-- Mini stats: 3 tiles -->
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
-                  <div style="text-align:center;background:var(--primary-faint);border:1px solid var(--primary-light);border-radius:9px;padding:8px 4px">
-                    <div style="font-size:20px;font-weight:800;color:var(--primary);line-height:1">${active}</div>
-                    <div style="font-size:9px;color:var(--primary);margin-top:2px;font-weight:600;opacity:.8">ดำเนินการ</div>
+                <!-- Mini stat chips -->
+                <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+                  <div class="goal-stat-chip" style="flex:1;justify-content:center">
+                    <span class="goal-stat-dot" style="background:#4d7c0f"></span>
+                    <span style="font-size:16px;font-weight:800;color:#1a2e00">${active}</span>
+                    <span style="font-size:10px;color:#2d4800">ดำเนินการ</span>
                   </div>
-                  <div style="text-align:center;background:#d1fae5;border:1px solid #a7f3d0;border-radius:9px;padding:8px 4px">
-                    <div style="font-size:20px;font-weight:800;color:#065f46;line-height:1">${done}</div>
-                    <div style="font-size:9px;color:#065f46;margin-top:2px;font-weight:600">เสร็จสิ้น</div>
+                  <div class="goal-stat-chip" style="flex:1;justify-content:center">
+                    <span class="goal-stat-dot" style="background:#059669"></span>
+                    <span style="font-size:16px;font-weight:800;color:#065f46">${done}</span>
+                    <span style="font-size:10px;color:#065f46">เสร็จ</span>
                   </div>
-                  <div style="text-align:center;background:#f3f4f6;border:1px solid var(--gray-200);border-radius:9px;padding:8px 4px">
-                    <div style="font-size:20px;font-weight:800;color:var(--gray-600);line-height:1">${planning}</div>
-                    <div style="font-size:9px;color:var(--gray-400);margin-top:2px;font-weight:600">วางแผน</div>
+                  <div class="goal-stat-chip" style="flex:1;justify-content:center">
+                    <span class="goal-stat-dot" style="background:#9ca3af"></span>
+                    <span style="font-size:16px;font-weight:800;color:var(--gray-600)">${planning}</span>
+                    <span style="font-size:10px;color:var(--gray-400)">วางแผน</span>
                   </div>
                 </div>
               </div>
@@ -4445,17 +4522,15 @@ function renderGoalPage() {
                   ${chGoals.slice(0,3).map(g=>`
                     <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-50)"
                          onclick="event.stopPropagation();openGoalDetail('${g.id}')">
+                      <div class="goal-row-dot" style="background:${STAT_DOT[g.status]||'#9ca3af'}"></div>
                       <div style="flex:1;font-size:12px;font-weight:600;color:var(--gray-700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.title}</div>
-                      <span style="flex-shrink:0;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;${GOAL_STATUS_BADGE[g.status]||'background:#f3f4f6;color:#6b7280'}">${GOAL_STATUS_LABEL[g.status]||''}</span>
+                      <span style="flex-shrink:0;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--gray-100);color:var(--gray-600)">${GOAL_STATUS_LABEL[g.status]||''}</span>
                     </div>
                   `).join('')}
-                  ${total > 3 ? `<div style="text-align:center;font-size:11px;color:var(--primary);padding-top:8px;font-weight:600">+ ${total-3} รายการเพิ่มเติม</div>` : ''}
+                  ${total > 3 ? `<div style="text-align:center;font-size:11px;color:#1a2e00;padding-top:8px;font-weight:600">+ ${total-3} รายการเพิ่มเติม</div>` : ''}
                 </div>
               ` : `
                 <div style="text-align:center;padding:16px 18px 20px">
-                  <div style="width:36px;height:36px;border-radius:99px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;margin:0 auto 8px">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gray-300)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  </div>
                   <div style="font-size:12px;color:var(--gray-400)">ยังไม่มี Goal</div>
                 </div>
               `}
