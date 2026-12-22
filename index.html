@@ -1174,14 +1174,7 @@
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
-      <div class="logo-icon" style="background:transparent;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
-  <circle cx="18" cy="18" r="16" fill="#E84000"/>
-  <circle cx="18" cy="18" r="14.5" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
-  <path d="M26 8.5 A11 11 0 1 0 26.5 9" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
-  <text x="18" y="21" text-anchor="middle" fill="white"
-        font-family="Arial Black, Impact, sans-serif"
-        font-weight="900" font-size="10" letter-spacing="0.4">WPC</text>
-</svg></div>
+      <div class="logo-icon" style="background:transparent;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" width="28" height="28"><circle cx="18" cy="18" r="16" fill="#D63500"/><path d="M26.9,16.4 A9,9 0 1,1 22.8,11.1" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/></svg></div>
       <div>
         <span>TaskFlow</span>
         <small>WPC Team</small>
@@ -4280,30 +4273,8 @@ function quarterMonths(q) {
 function _chLogoHTML(ch) {
   const lg = GOAL_CHANNEL_LOGO[ch];
   if (!lg) return `<div style="font-size:10px;font-weight:800;color:var(--primary)">${ch.slice(0,3).toUpperCase()}</div>`;
-  if (lg.type === 'wpc') return `<svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg" width="34" height="34">
-  <!-- orange circle bg -->
-  <circle cx="19" cy="19" r="17" fill="#E84000"/>
-  <!-- white outer ring -->
-  <circle cx="19" cy="19" r="15.5" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
-  <!-- inner highlight arc — ตัด top-right เหมือนโลโก้จริง -->
-  <path d="M28 9.5 A12 12 0 1 0 28.5 10" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
-  <!-- WPC text -->
-  <text x="19" y="21.5" text-anchor="middle" fill="white"
-        font-family="Arial Black, Impact, sans-serif"
-        font-weight="900" font-size="10.5" letter-spacing="0.5">WPC</text>
-</svg>`;
-  if (lg.type === 'rtd') return `<svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg" width="34" height="34">
-  <!-- white circle bg -->
-  <circle cx="19" cy="19" r="17.5" fill="white" stroke="#e5e7eb" stroke-width="1"/>
-  <!-- thick black arc (speedometer O - cut at bottom-left) -->
-  <path d="M 11.5 29 A 11 11 0 1 1 11 28.5" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
-  <!-- yellow parallelogram slash (upper-left accent) -->
-  <polygon points="8,13 14,7 17,10 11,16" fill="#E8C400"/>
-  <!-- RTD text -->
-  <text x="20.5" y="22.5" text-anchor="middle" fill="#1a1a1a"
-        font-family="Arial Black, Impact, sans-serif"
-        font-weight="900" font-size="9.5" letter-spacing="0.3">RTD</text>
-</svg>`;
+  if (lg.type === 'wpc') return `<svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg" width="34" height="34"><circle cx="19" cy="19" r="17" fill="#D63500"/><path d="M28.85,17.26 A10,10 0 1,1 25.43,11.34" fill="none" stroke="white" stroke-width="5.5" stroke-linecap="round"/></svg>`;
+  if (lg.type === 'rtd') return `<svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg" width="34" height="34"><circle cx="19" cy="19" r="17.5" fill="white" stroke="#e5e7eb" stroke-width="0.8"/><path d="M9.34,21.59 A10,10 0 1,1 16.41,28.66" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round"/><polygon points="7.5,15.5 12.5,7 16.5,10 11.5,18.5" fill="#E8C400"/></svg>`;
   if (lg.type === 'svg') return `
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8">
       <path d="${lg.path}"/>
