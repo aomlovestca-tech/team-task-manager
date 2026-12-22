@@ -4223,37 +4223,61 @@ function refreshCurrentView() {
 //  GOAL FEATURE — Part 1 & 2
 // ══════════════════════════════════════════════════════
 const GOAL_CHANNELS = ['WPC','RTD','LUCK','ATELIER','NATANAO','ALTO','เจ้ว่างปะ','ทุกกิจการ'];
-const GOAL_CHANNEL_COLORS = {
-  'WPC':'#6366f1','RTD':'#0891b2','LUCK':'#059669','ATELIER':'#d97706',
-  'NATANAO':'#dc2626','ALTO':'#7c3aed','เจ้ว่างปะ':'#db2777','ทุกกิจการ':'#64748b'
+const GOAL_STATUS_LABEL = { planning:'วางแผน', active:'กำลังดำเนินการ', completed:'เสร็จสิ้น', 'on-hold':'พักไว้' };
+const GOAL_STATUS_BADGE = {
+  planning:  'background:#f3f4f6;color:#6b7280',
+  active:    'background:var(--primary-light);color:var(--primary)',
+  completed: 'background:#d1fae5;color:#065f46',
+  'on-hold': 'background:#fef3c7;color:#92400e'
 };
-const GOAL_STATUS_LABEL  = { planning:'วางแผน', active:'กำลังดำเนินการ', completed:'เสร็จสิ้น', 'on-hold':'พักไว้' };
-const GOAL_STATUS_BADGE  = { planning:'background:#f3f4f6;color:#6b7280', active:'background:#dbeafe;color:#1d4ed8', completed:'background:#d1fae5;color:#065f46', 'on-hold':'background:#fef3c7;color:#92400e' };
 const QUARTERS = ['Q1','Q2','Q3','Q4'];
+
+// Logo marks per channel (SVG path or initials)
+const GOAL_CHANNEL_LOGO = {
+  'WPC':        { type:'text', label:'WPC' },
+  'RTD':        { type:'text', label:'RTD' },
+  'LUCK':       { type:'text', label:'LCK' },
+  'ATELIER':    { type:'text', label:'ATL' },
+  'NATANAO':    { type:'text', label:'NTN' },
+  'ALTO':       { type:'text', label:'ALT' },
+  'เจ้ว่างปะ': { type:'text', label:'JWP' },
+  'ทุกกิจการ': { type:'svg',  label:'ALL',
+    path:'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 2c1.1 0 2.4.9 3.4 2.6H8.6C9.6 4.9 10.9 4 12 4zm-5 2h10c.4.9.7 1.9.9 3H6.1c.2-1.1.5-2.1.9-3zM4.1 11h15.8c0 .3.1.7.1 1s0 .7-.1 1H4.1A8 8 0 0 1 4 12c0-.3 0-.7.1-1zm2 4h11.8c-.2 1.1-.5 2.1-.9 3H7c-.4-.9-.7-1.9-.9-3zM8.6 20h6.8C14.4 21.1 13.1 22 12 22c-1.1 0-2.4-.9-3.4-2z' }
+};
 
 let _goalFilter = { year: 2026, quarter: null, channel: null };
 
 async function saveGoalFS(goal) { await firestore.collection('goals').doc(goal.id).set(goal); }
 async function removeGoalFS(id)  { await firestore.collection('goals').doc(id).delete(); }
 
-// Map existing challenges → Goal-like objects for year 2026
 function challengesToGoals2026() {
   const known = ['WPC','RTD','LUCK','ATELIER','NATANAO','ALTO'];
   return db.challenges.map(ch => {
     const m = ch.name ? ch.name.match(/^([A-Z][A-Z0-9]*)/) : null;
     const rawCh = m ? m[1] : '';
     const channel = known.includes(rawCh) ? rawCh : 'ทุกกิจการ';
-    const pct = chPct ? chPct(ch) : 0;
+    const pct = (typeof chPct === 'function') ? chPct(ch) : 0;
     let status = 'planning';
     if (ch.closed) status = 'completed';
     else if (pct > 0) status = 'active';
-    return { id: ch.id, title: ch.name||'(ไม่มีชื่อ)', channel, year: 2026, quarter: null,
-             status, progress: pct, isFromChallenge: true, taskCount: (ch.tasks||[]).length };
+    return { id: ch.id, title: ch.name||'(ไม่มีชื่อ)', channel, year: 2026,
+             quarter: null, status, progress: pct, isFromChallenge: true,
+             taskCount: (ch.tasks||[]).length };
   });
 }
 
 function quarterMonths(q) {
   return { Q1:[1,2,3], Q2:[4,5,6], Q3:[7,8,9], Q4:[10,11,12] }[q] || [];
+}
+
+function _chLogoHTML(ch) {
+  const lg = GOAL_CHANNEL_LOGO[ch];
+  if (!lg) return `<div style="font-size:10px;font-weight:800;color:var(--primary)">${ch.slice(0,3).toUpperCase()}</div>`;
+  if (lg.type === 'svg') return `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8">
+      <path d="${lg.path}"/>
+    </svg>`;
+  return `<span style="font-size:10px;font-weight:900;letter-spacing:.03em;color:var(--primary)">${lg.label}</span>`;
 }
 
 function renderGoalPage() {
@@ -4264,74 +4288,92 @@ function renderGoalPage() {
   const selQ    = _goalFilter.quarter;
   const selCh   = _goalFilter.channel;
 
-  // Gather source data
-  const sourceGoals = selYear === 2026 ? challengesToGoals2026() : db.goals.filter(g => g.year === selYear);
+  const sourceGoals = selYear === 2026 ? challengesToGoals2026()
+                    : db.goals.filter(g => g.year === selYear);
 
-  // Apply quarter + channel filter
   let goals = [...sourceGoals];
   if (selQ)  goals = goals.filter(g => g.quarter === selQ ||
     (g.months && quarterMonths(selQ).some(m => g.months.includes(m))));
   if (selCh) goals = goals.filter(g => g.channel === selCh);
 
-  // Count per channel (unfiltered by channel for the chips)
+  // Count per channel (quarter-filtered, not channel-filtered)
+  const qGoals = selQ ? sourceGoals.filter(g => g.quarter === selQ ||
+    (g.months && quarterMonths(selQ).some(m => g.months.includes(m)))) : sourceGoals;
   const countByCh = {};
-  GOAL_CHANNELS.forEach(ch => {
-    countByCh[ch] = sourceGoals.filter(g => !selQ || g.quarter === selQ ||
-      (g.months && quarterMonths(selQ).some(m => g.months.includes(m)))).filter(g => g.channel === ch).length;
-  });
+  GOAL_CHANNELS.forEach(ch => { countByCh[ch] = qGoals.filter(g => g.channel === ch).length; });
+
+  const totalGoals   = goals.length;
+  const activeGoals  = goals.filter(g => g.status==='active').length;
+  const doneGoals    = goals.filter(g => g.status==='completed').length;
+  const planGoals    = goals.filter(g => g.status==='planning'||g.status==='on-hold').length;
 
   el.innerHTML = `
+    <style>
+      .goal-filter-btn {
+        padding:5px 15px;border-radius:99px;border:1.5px solid var(--gray-200);
+        background:#fff;color:var(--gray-600);font-size:12px;font-weight:700;
+        cursor:pointer;transition:all .15s;white-space:nowrap;
+      }
+      .goal-filter-btn.active {
+        border-color:var(--primary);background:var(--primary);color:#fff;
+      }
+      .goal-filter-btn.ch-active {
+        border-color:var(--primary);background:var(--primary-light);color:var(--primary);
+      }
+      .goal-ch-card {
+        background:#fff;border-radius:14px;border:1px solid var(--gray-100);
+        box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden;cursor:pointer;
+        transition:box-shadow .15s,transform .15s;
+      }
+      .goal-ch-card:hover { box-shadow:0 6px 24px rgba(124,58,237,.18); transform:translateY(-2px); }
+    </style>
+
     <div style="padding:20px 24px 32px">
-      <!-- Year + Quarter filter bar -->
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
-        <div style="display:flex;align-items:center;gap:6px">
-          <span style="font-size:11px;font-weight:700;color:var(--gray-400);letter-spacing:.05em">ปี</span>
-          ${[2026,2027].map(y=>`
-            <button onclick="goalSetFilter('year',${y})" style="padding:5px 14px;border-radius:99px;border:1.5px solid ${selYear===y?'var(--primary)':'var(--gray-200)'};background:${selYear===y?'var(--primary)':'#fff'};color:${selYear===y?'#fff':'var(--gray-600)'};font-size:12px;font-weight:700;cursor:pointer;transition:all .15s">${y}</button>
-          `).join('')}
-        </div>
-        <div style="width:1px;height:24px;background:var(--gray-200)"></div>
-        <div style="display:flex;align-items:center;gap:6px">
-          <span style="font-size:11px;font-weight:700;color:var(--gray-400);letter-spacing:.05em">Quarter</span>
-          <button onclick="goalSetFilter('quarter',null)" style="padding:5px 14px;border-radius:99px;border:1.5px solid ${selQ===null?'var(--primary)':'var(--gray-200)'};background:${selQ===null?'var(--primary)':'#fff'};color:${selQ===null?'#fff':'var(--gray-600)'};font-size:12px;font-weight:700;cursor:pointer;transition:all .15s">ทั้งหมด</button>
-          ${QUARTERS.map(q=>`
-            <button onclick="goalSetFilter('quarter','${q}')" style="padding:5px 14px;border-radius:99px;border:1.5px solid ${selQ===q?'var(--primary)':'var(--gray-200)'};background:${selQ===q?'var(--primary)':'#fff'};color:${selQ===q?'#fff':'var(--gray-600)'};font-size:12px;font-weight:700;cursor:pointer;transition:all .15s">${q}</button>
-          `).join('')}
-        </div>
-        ${currentUser && (currentUser.role==='admin'||currentUser.role==='manager') ? `
-          <div style="margin-left:auto">
-            <button class="btn btn-primary" onclick="openGoalCreateModal()" style="font-size:13px;gap:6px">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              สร้าง Goal
-            </button>
-          </div>` : ''}
+      <!-- Year + Quarter row -->
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+        <span style="font-size:11px;font-weight:700;color:var(--gray-400);letter-spacing:.05em">ปี</span>
+        ${[2026,2027].map(y=>`
+          <button class="goal-filter-btn${selYear===y?' active':''}" onclick="goalSetFilter('year',${y})">${y}</button>
+        `).join('')}
+        <div style="width:1px;height:22px;background:var(--gray-200);margin:0 4px"></div>
+        <span style="font-size:11px;font-weight:700;color:var(--gray-400);letter-spacing:.05em">Quarter</span>
+        <button class="goal-filter-btn${selQ===null?' active':''}" onclick="goalSetFilter('quarter',null)">ทั้งหมด</button>
+        ${QUARTERS.map(q=>`
+          <button class="goal-filter-btn${selQ===q?' active':''}" onclick="goalSetFilter('quarter','${q}')">${q}</button>
+        `).join('')}
+        ${currentUser&&(currentUser.role==='admin'||currentUser.role==='manager')?`
+          <button class="btn btn-primary" onclick="openGoalCreateModal()" style="margin-left:auto;font-size:13px;display:flex;align-items:center;gap:5px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            สร้าง Goal
+          </button>`:``}
       </div>
 
-      <!-- Channel chips -->
-      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px">
-        <button onclick="goalSetFilter('channel',null)" style="padding:5px 14px;border-radius:99px;border:1.5px solid ${selCh===null?'var(--primary)':'var(--gray-200)'};background:${selCh===null?'var(--primary-light)':'#fff'};color:${selCh===null?'var(--primary)':'var(--gray-500)'};font-size:12px;font-weight:700;cursor:pointer;transition:all .15s">
-          ทุกช่องทาง <span style="font-weight:400">${sourceGoals.length}</span>
+      <!-- Channel chips row -->
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px">
+        <button class="goal-filter-btn${selCh===null?' ch-active':''}" onclick="goalSetFilter('channel',null)">
+          ทุกช่องทาง <span style="font-weight:400">${totalGoals}</span>
         </button>
-        ${GOAL_CHANNELS.map(ch=>{
-          const color = GOAL_CHANNEL_COLORS[ch];
-          const active = selCh===ch;
-          const cnt = countByCh[ch]||0;
-          return `<button onclick="goalSetFilter('channel','${ch}')" style="padding:5px 14px;border-radius:99px;border:1.5px solid ${active?color:'var(--gray-200)'};background:${active?color+'22':'#fff'};color:${active?color:'var(--gray-500)'};font-size:12px;font-weight:700;cursor:pointer;transition:all .15s">
-            ${ch} <span style="font-weight:400;opacity:.8">${cnt}</span>
-          </button>`;
-        }).join('')}
+        ${GOAL_CHANNELS.map(ch=>`
+          <button class="goal-filter-btn${selCh===ch?' ch-active':''}" onclick="goalSetFilter('channel','${ch}')">
+            ${ch} <span style="font-weight:400">${countByCh[ch]||0}</span>
+          </button>
+        `).join('')}
       </div>
 
       <!-- Summary stat row -->
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px">
         ${[
-          { label:'Goal ทั้งหมด',         val: goals.length,                                         bg:'#f5f3ff', color:'var(--primary)', icon:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 0 2-2h11' },
-          { label:'กำลังดำเนินการ',       val: goals.filter(g=>g.status==='active').length,          bg:'#dbeafe', color:'#1d4ed8',         icon:'M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83' },
-          { label:'เสร็จสิ้น',           val: goals.filter(g=>g.status==='completed').length,        bg:'#d1fae5', color:'#065f46',         icon:'M20 6L9 17l-5-5' },
-          { label:'วางแผน/พักไว้',       val: goals.filter(g=>g.status==='planning'||g.status==='on-hold').length, bg:'#f3f4f6', color:'var(--gray-600)',  icon:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
+          { label:'Goal ทั้งหมด',   val:totalGoals,  bg:'var(--primary-faint)', color:'var(--primary)',
+            icon:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 0 2-2h11' },
+          { label:'กำลังดำเนินการ', val:activeGoals, bg:'#dbeafe', color:'#1d4ed8',
+            icon:'M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83' },
+          { label:'เสร็จสิ้น',      val:doneGoals,   bg:'#d1fae5', color:'#065f46',
+            icon:'M20 6L9 17l-5-5' },
+          { label:'วางแผน/พักไว้',  val:planGoals,   bg:'#f3f4f6', color:'var(--gray-600)',
+            icon:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
         ].map(s=>`
           <div style="background:${s.bg};border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px">
-            <div style="width:36px;height:36px;border-radius:10px;background:${s.color}22;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <div style="width:36px;height:36px;border-radius:10px;background:${s.color}1a;display:flex;align-items:center;justify-content:center;flex-shrink:0">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${s.color}" stroke-width="2"><path d="${s.icon}"/></svg>
             </div>
             <div>
@@ -4345,8 +4387,7 @@ function renderGoalPage() {
       <!-- 8-Channel Cards Grid -->
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
         ${GOAL_CHANNELS.filter(ch => !selCh || selCh===ch).map(ch => {
-          const color = GOAL_CHANNEL_COLORS[ch];
-          const chGoals = goals.filter(g => g.channel === ch);
+          const chGoals  = goals.filter(g => g.channel === ch);
           const total    = chGoals.length;
           const done     = chGoals.filter(g => g.status==='completed').length;
           const active   = chGoals.filter(g => g.status==='active').length;
@@ -4354,47 +4395,44 @@ function renderGoalPage() {
           const avgPct   = total ? Math.round(chGoals.reduce((a,g)=>a+(g.progress||0),0)/total) : 0;
 
           return `
-            <div style="background:#fff;border-radius:14px;border:1px solid var(--gray-100);box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden;cursor:pointer;transition:box-shadow .15s"
-                 onclick="goalSetFilter('channel','${ch}')"
-                 onmouseover="this.style.boxShadow='0 6px 20px rgba(0,0,0,.13)'"
-                 onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,.07)'">
-              <!-- Colored header strip -->
-              <div style="height:5px;background:${color}"></div>
+            <div class="goal-ch-card" onclick="goalSetFilter('channel','${ch}')">
+              <!-- Top accent bar -->
+              <div style="height:4px;background:var(--primary)"></div>
 
-              <!-- Card body -->
               <div style="padding:16px 18px 0">
-                <!-- Title row -->
+                <!-- Header: logo + name + pct -->
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
                   <div style="display:flex;align-items:center;gap:10px">
-                    <div style="width:34px;height:34px;border-radius:9px;background:${color}18;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                      <div style="width:12px;height:12px;border-radius:3px;background:${color}"></div>
+                    <!-- Logo mark -->
+                    <div style="width:38px;height:38px;border-radius:10px;background:var(--primary-faint);border:1.5px solid var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                      ${_chLogoHTML(ch)}
                     </div>
                     <div>
                       <div style="font-size:15px;font-weight:800;color:var(--gray-800)">${ch}</div>
                       <div style="font-size:11px;color:var(--gray-400)">${total} Goal${total!==1?'s':''}</div>
                     </div>
                   </div>
-                  ${total > 0 ? `<div style="font-size:13px;font-weight:800;color:${color}">${avgPct}%</div>` : ''}
+                  <div style="font-size:14px;font-weight:800;color:var(--primary)">${avgPct}%</div>
                 </div>
 
                 <!-- Progress bar -->
                 <div style="margin-bottom:14px">
-                  <div style="height:6px;border-radius:99px;background:var(--gray-100);overflow:hidden">
-                    <div style="width:${avgPct}%;height:100%;border-radius:99px;background:${color};transition:width .4s"></div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width:${avgPct}%"></div>
                   </div>
                 </div>
 
-                <!-- Mini stat row -->
+                <!-- Mini stats: 3 tiles -->
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
-                  <div style="text-align:center;background:#dbeafe;border-radius:9px;padding:8px 4px">
-                    <div style="font-size:20px;font-weight:800;color:#1d4ed8;line-height:1">${active}</div>
-                    <div style="font-size:9px;color:#1d4ed8;margin-top:2px;font-weight:600">ดำเนินการ</div>
+                  <div style="text-align:center;background:var(--primary-faint);border:1px solid var(--primary-light);border-radius:9px;padding:8px 4px">
+                    <div style="font-size:20px;font-weight:800;color:var(--primary);line-height:1">${active}</div>
+                    <div style="font-size:9px;color:var(--primary);margin-top:2px;font-weight:600;opacity:.8">ดำเนินการ</div>
                   </div>
-                  <div style="text-align:center;background:#d1fae5;border-radius:9px;padding:8px 4px">
+                  <div style="text-align:center;background:#d1fae5;border:1px solid #a7f3d0;border-radius:9px;padding:8px 4px">
                     <div style="font-size:20px;font-weight:800;color:#065f46;line-height:1">${done}</div>
                     <div style="font-size:9px;color:#065f46;margin-top:2px;font-weight:600">เสร็จสิ้น</div>
                   </div>
-                  <div style="text-align:center;background:#f3f4f6;border-radius:9px;padding:8px 4px">
+                  <div style="text-align:center;background:#f3f4f6;border:1px solid var(--gray-200);border-radius:9px;padding:8px 4px">
                     <div style="font-size:20px;font-weight:800;color:var(--gray-600);line-height:1">${planning}</div>
                     <div style="font-size:9px;color:var(--gray-400);margin-top:2px;font-weight:600">วางแผน</div>
                   </div>
@@ -4405,17 +4443,20 @@ function renderGoalPage() {
               ${total > 0 ? `
                 <div style="border-top:1px solid var(--gray-100);padding:10px 18px 14px">
                   ${chGoals.slice(0,3).map(g=>`
-                    <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-50)" onclick="event.stopPropagation();openGoalDetail('${g.id}')">
+                    <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-50)"
+                         onclick="event.stopPropagation();openGoalDetail('${g.id}')">
                       <div style="flex:1;font-size:12px;font-weight:600;color:var(--gray-700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.title}</div>
                       <span style="flex-shrink:0;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;${GOAL_STATUS_BADGE[g.status]||'background:#f3f4f6;color:#6b7280'}">${GOAL_STATUS_LABEL[g.status]||''}</span>
                     </div>
                   `).join('')}
-                  ${total > 3 ? `<div style="text-align:center;font-size:11px;color:var(--gray-400);padding-top:8px">+ ${total-3} รายการเพิ่มเติม</div>` : ''}
+                  ${total > 3 ? `<div style="text-align:center;font-size:11px;color:var(--primary);padding-top:8px;font-weight:600">+ ${total-3} รายการเพิ่มเติม</div>` : ''}
                 </div>
               ` : `
-                <div style="text-align:center;padding:16px 18px 20px;font-size:12px;color:var(--gray-300)">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:0 auto 6px;opacity:.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  ยังไม่มี Goal
+                <div style="text-align:center;padding:16px 18px 20px">
+                  <div style="width:36px;height:36px;border-radius:99px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;margin:0 auto 8px">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gray-300)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  </div>
+                  <div style="font-size:12px;color:var(--gray-400)">ยังไม่มี Goal</div>
                 </div>
               `}
             </div>`;
@@ -4430,15 +4471,13 @@ function goalSetFilter(key, value) {
 }
 
 function openGoalDetail(id) {
-  // Check both goals and challenges (2026)
   const g = db.goals.find(x => x.id === id) || challengesToGoals2026().find(x => x.id === id);
   if (!g) return;
   if (g.isFromChallenge) {
-    // Open the existing challenge detail for 2026 goals
     _chState.currentId = id;
     renderChallenge();
   } else {
-    toast(`Goal: ${g.title}`, 'info'); // Part 3 จะเพิ่ม modal เต็ม
+    toast('Goal detail — เปิดใช้งานใน Part 3', 'info');
   }
 }
 
