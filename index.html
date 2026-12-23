@@ -39,6 +39,8 @@
   .sidebar { width: 68px; background: #111118; border-right: none; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 200; overflow: hidden; transition: width .25s cubic-bezier(0.4,0,0.2,1); }
   .sidebar.expanded { width: 220px; box-shadow: 6px 0 32px rgba(0,0,0,.45); }
   .sidebar-overlay { display: none; position: fixed; top: 0; left: 68px; right: 0; bottom: 0; z-index: 199; }
+  .sidebar:not(.expanded) .sidebar-logo::after { content: ''; display: block; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 18px; height: 2px; background: rgba(255,255,255,.25); box-shadow: 0 -4px 0 rgba(255,255,255,.25), 0 4px 0 rgba(255,255,255,.25); border-radius: 2px; pointer-events: none; }
+  .sidebar:not(.expanded) .sidebar-logo { position: relative; }
   .sidebar-overlay.show { display: block; }
   .sidebar:not(.expanded) .nav-label { display: none; }
   .sidebar:not(.expanded) .nav-badge { display: none; }
@@ -47,16 +49,16 @@
   .sidebar:not(.expanded) .sidebar-footer { display: none; }
   .sidebar:not(.expanded) .logo-text { display: none !important; }
   .sidebar:not(.expanded) .nav-item { justify-content: center; padding: 10px 0; gap: 0; }
-  .sidebar:not(.expanded) .sidebar-logo { justify-content: center; padding: 20px 0 16px; gap: 0; flex-direction: column; }
-  .sidebar-toggle-btn { background: none; border: none; cursor: pointer; color: rgba(255,255,255,.45); display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 7px; flex-shrink: 0; transition: all .15s; padding: 0; margin-bottom: 4px; }
-  .sidebar-toggle-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
-  .sidebar.expanded .sidebar-logo { flex-direction: row; padding: 20px 16px 16px; }
-  .sidebar.expanded .sidebar-toggle-btn { margin-left: auto; margin-bottom: 0; }
+  .sidebar:not(.expanded) .sidebar-logo { justify-content: center; padding: 16px 0; gap: 0; }
+  .sidebar.expanded .sidebar-logo { flex-direction: row; padding: 20px 16px 16px; gap: 10px; }
+  .sidebar-close-btn { display: none; background: none; border: none; cursor: pointer; color: rgba(255,255,255,.4); width: 28px; height: 28px; border-radius: 6px; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; padding: 0; margin-left: auto; }
+  .sidebar-close-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .sidebar.expanded .sidebar-close-btn { display: flex; }
   .sidebar-logo { padding: 20px 16px 16px; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
   .logo-icon { width: 36px; height: 36px; background: transparent; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
   .logo-icon svg { width: 20px; height: 20px; }
-  .sidebar-logo span { font-size: 14px; font-weight: 700; color: #fff; display: block; }
-  .sidebar-logo small { display: block; font-size: 11px; color: rgba(255,255,255,.45); }
+  /* sidebar-logo span handled by logo-text */
+
   .sidebar-nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
   .nav-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.3); padding: 8px 12px 4px; font-size: 10px; letter-spacing: .1em; display: block; }
   .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 13px; color: rgba(255,255,255,.55); transition: all .15s; margin-bottom: 2px; min-height: 42px; justify-content: flex-start; gap: 10px; padding: 10px 12px; }
@@ -1248,12 +1250,12 @@
 
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-logo">
-      <div class="logo-icon" style="background:transparent;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="18" cy="18" r="17" fill="#ffffff"/><polyline points="9,18 15,25 27,11" fill="none" stroke="#111118" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div>
-        <span>TaskFlow</span>
-        <small>WPC Team</small>
-      </div>
+    <div class="sidebar-logo" onclick="toggleSidebar()" style="cursor:pointer" title="เปิด/ปิด เมนู">
+      <div class="logo-icon" style="background:transparent;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="18" cy="18" r="17" fill="#ffffff"/><polyline points="9,18 15,25 27,11" fill="none" stroke="#111118" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="logo-text"><span style="font-size:14px;font-weight:700;color:#fff;display:block">TaskFlow</span><small style="display:block;font-size:11px;color:rgba(255,255,255,.45)">WPC Team</small></span>
+      <button class="sidebar-close-btn" id="sidebar-close-btn" onclick="event.stopPropagation();toggleSidebar()" title="ปิดเมนู">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-title">MENU</div>
