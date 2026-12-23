@@ -21,26 +21,35 @@
     --sidebar-w: 240px; --radius: 12px; --bottom-nav-h: 60px;
     --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
     --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
+    /* ── Brand colors ── */
+    --brand-wpc: #E84000; --brand-wpc-dark: #B83000;
+    --brand-rtd: #111111; --brand-rtd-y: #E8C400;
+    --brand-luck: #4A9B8E;
+    --brand-atelier: #2D2D2D;
+    --brand-natanao: #5A6638;
+    --brand-alto: #B8936A;
+    --brand-tca: #CC1A00;
+    --brand-default: #6B7280;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI','Prompt',sans-serif; background: #e8e8ed; color: var(--gray-800); min-height: 100vh; }
+  body { font-family: 'Segoe UI','Prompt',sans-serif; background: #EEF0F7; color: var(--gray-800); min-height: 100vh; }
   .layout { display: flex; min-height: 100vh; }
 
   /* SIDEBAR */
-  .sidebar { width: var(--sidebar-w); background: #0d0d10; border-right: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; }
-  .sidebar-logo { padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 10px; }
-  .logo-icon { width: 36px; height: 36px; background: #cefb59; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #000; flex-shrink: 0; }
+  .sidebar { width: var(--sidebar-w); background: #FFFFFF; border-right: 1px solid #E5E7EB; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; }
+  .sidebar-logo { padding: 20px 20px 16px; border-bottom: 1px solid #F0F0F5; display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 36px; height: 36px; background: #F3F4F6; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #111118; flex-shrink: 0; }
   .logo-icon svg { width: 20px; height: 20px; }
-  .sidebar-logo span { font-size: 15px; font-weight: 700; color: #fff; }
-  .sidebar-logo small { display: block; font-size: 11px; color: rgba(255,255,255,.4); }
+  .sidebar-logo span { font-size: 15px; font-weight: 700; color: #111118; }
+  .sidebar-logo small { display: block; font-size: 11px; color: #9CA3AF; }
   .sidebar-nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
-  .nav-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.3); padding: 8px 10px 4px; }
-  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 14px; color: rgba(255,255,255,.6); transition: all .15s; margin-bottom: 2px; min-height: 44px; }
-  .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
-  .nav-item.active { background: rgba(206,251,89,.15); color: #cefb59; font-weight: 600; }
+  .nav-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #CBD5E1; padding: 8px 10px 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 14px; color: #6B7280; transition: all .15s; margin-bottom: 2px; min-height: 44px; }
+  .nav-item:hover { background: #F3F4F6; color: #111118; }
+  .nav-item.active { background: #111118; color: #FFFFFF; font-weight: 600; }
   .nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .nav-icon svg { width: 18px; height: 18px; }
-  .nav-badge { margin-left: auto; background: #cefb59; color: #000; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
+  .nav-badge { margin-left: auto; background: #E5E7EB; color: #374151; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
   .nav-badge-red { margin-left: auto; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; min-width: 18px; text-align: center; }
 
   /* PIN LOGIN OVERLAY */
@@ -4281,6 +4290,22 @@ function _chLogoHTML(ch) {
     </svg>`;
   return `<span style="font-size:10px;font-weight:900;letter-spacing:.03em;color:var(--primary)">${lg.label}</span>`;
 }
+  // Brand color per channel (for accent bars, progress)
+  function _chBrandColor(ch) {
+    const map = {
+      'WPC':        '#E84000',
+      'RTD':        '#E8C400',
+      'LUCK':       '#4A9B8E',
+      'ATELIER':    '#2D2D2D',
+      'NATANAO':    '#5A6638',
+      'ALTO':       '#B8936A',
+      '\u0e40\u0e08\u0e49\u0e27\u0e48\u0e32\u0e07\u0e1b\u0e30': '#6B7280',
+      '\u0e17\u0e38\u0e01\u0e01\u0e34\u0e08\u0e01\u0e32\u0e23': '#CC1A00',
+    };
+    return map[ch] || '#7C3AED';
+  }
+
+
 
 function renderGoalPage() {
   const el = document.getElementById('goal-dashboard');
@@ -4475,12 +4500,12 @@ function renderGoalPage() {
 
           return `
             <div class="goal-ch-card" onclick="goalSetFilter('channel','${ch}')">
-              <div class="goal-ch-accent"></div>
+              <div class="goal-ch-accent" style="background:${_chBrandColor(ch)}"></div>
               <div style="padding:16px 18px 0">
                 <!-- Header: logo + name + pct -->
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
                   <div style="display:flex;align-items:center;gap:10px">
-                    <div style="width:38px;height:38px;border-radius:10px;background:#f0fdf4;border:1.5px solid #bbf7d0;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                    <div style="width:38px;height:38px;border-radius:10px;background:${_chBrandColor(ch)}18;border:1.5px solid ${_chBrandColor(ch)}35;display:flex;align-items:center;justify-content:center;flex-shrink:0">
                       ${_chLogoHTML(ch)}
                     </div>
                     <div>
@@ -4488,22 +4513,22 @@ function renderGoalPage() {
                       <div style="font-size:11px;color:var(--gray-400)">${total} Goal${total!==1?'s':''}</div>
                     </div>
                   </div>
-                  <div style="font-size:14px;font-weight:800;color:#1a2e00">${avgPct}%</div>
+                  <div style="font-size:14px;font-weight:800;color:${_chBrandColor(ch)}">${avgPct}%</div>
                 </div>
 
                 <!-- Progress bar -->
                 <div style="margin-bottom:14px">
                   <div class="progress-bar">
-                    <div class="progress-fill" style="width:${avgPct}%;background:#4d7c0f"></div>
+                    <div class="progress-fill" style="width:${avgPct}%;background:${_chBrandColor(ch)}"></div>
                   </div>
                 </div>
 
                 <!-- Mini stat chips -->
                 <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
                   <div class="goal-stat-chip" style="flex:1;justify-content:center">
-                    <span class="goal-stat-dot" style="background:#4d7c0f"></span>
-                    <span style="font-size:16px;font-weight:800;color:#1a2e00">${active}</span>
-                    <span style="font-size:10px;color:#2d4800">ดำเนินการ</span>
+                    <span class="goal-stat-dot" style="background:${_chBrandColor(ch)}"></span>
+                    <span style="font-size:16px;font-weight:800;color:var(--gray-800)">${active}</span>
+                    <span style="font-size:10px;color:var(--gray-500)">ดำเนินการ</span>
                   </div>
                   <div class="goal-stat-chip" style="flex:1;justify-content:center">
                     <span class="goal-stat-dot" style="background:#059669"></span>
