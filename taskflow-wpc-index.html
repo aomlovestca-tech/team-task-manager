@@ -11,7 +11,7 @@
 <title>TaskFlow</title>
 <style>
   :root {
-    --primary: #7C3AED; --primary-light: #EDE9FE; --primary-dark: #6D28D9; --primary-faint: #F5F3FF;
+    --primary: #111118; --primary-light: #E5E7EB; --primary-dark: #000000; --primary-faint: #F3F4F6;
     --success: #10b981; --success-light: #d1fae5;
     --warning: #f59e0b; --warning-light: #fef3c7;
     --danger: #ef4444; --danger-light: #fee2e2;
@@ -61,10 +61,10 @@
   .pin-title { font-size: 20px; font-weight: 800; color: #fff; text-align: center; margin-bottom: 6px; }
   .pin-sub { font-size: 13px; color: rgba(255,255,255,.4); text-align: center; margin-bottom: 24px; }
   .pin-select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.12); background: #0d0d10; color: #fff; font-size: 14px; margin-bottom: 14px; outline: none; }
-  .pin-select:focus { border-color: #cefb59; }
+  .pin-select:focus { border-color: #111118; }
   .pin-dots { display: flex; gap: 10px; justify-content: center; margin: 18px 0 14px; }
   .pin-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.15); transition: background .15s; }
-  .pin-dot.filled { background: #cefb59; }
+  .pin-dot.filled { background: #111118; }
   .pin-keypad { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
   .pin-key { background: rgba(255,255,255,.08); border: none; border-radius: 12px; color: #fff; font-size: 20px; font-weight: 700; padding: 16px 0; cursor: pointer; transition: background .12s; }
   .pin-key:hover { background: rgba(255,255,255,.16); }
@@ -103,17 +103,17 @@
   /* MEMBER TABS */
   .member-tabs { display:flex; gap:8px; border-bottom:none; margin-bottom:20px; }
   .member-tab { padding:9px 20px; font-size:13px; font-weight:700; color:var(--gray-500); cursor:pointer; border-radius:99px; border:1.5px solid var(--gray-200); background:#fff; transition:all .15s; }
-  .member-tab.active { background:#000; color:#cefb59; border-color:#000; }
+  .member-tab.active { background:#111118; color:#fff; border-color:#111118; }
 
   /* APPROVAL PAGE */
   .apv-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
   .apv-tabs { display: flex; gap: 8px; }
   .apv-tab { padding: 8px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--gray-200); background: #fff; color: var(--gray-600); transition: all .15s; }
-  .apv-tab.active { background: #0d0d10; color: #cefb59; border-color: #0d0d10; }
+  .apv-tab.active { background: #111118; color: #fff; border-color: #111118; }
   .apv-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden; }
   .apv-card-head { padding: 16px 20px 12px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; gap: 12px; }
   .apv-card-title { font-size: 15px; font-weight: 700; flex: 1; }
-  .apv-badge-new { background: #6d28d9; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .apv-badge-new { background: #000000; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
   .apv-badge-date { background: #f59e0b; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
   .apv-card-body { padding: 14px 20px; }
   .apv-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--gray-500); margin-bottom: 10px; }
@@ -633,7 +633,7 @@
   .ch-back-btn { background:none; border:1px solid var(--gray-300); color:var(--gray-600); padding:6px 14px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; }
   .ch-tabs { display:flex; gap:4px; background:var(--gray-100); border-radius:10px; padding:4px; margin-bottom:20px; width:fit-content; }
   .ch-tab { padding:7px 18px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; color:var(--gray-500); transition:all .15s; }
-  .ch-tab.active { background:#cefb59; color:#0d2200; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  .ch-tab.active { background:#111118; color:#fff; box-shadow:0 1px 4px rgba(0,0,0,.2); }
   .ch-overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
   .ch-stat-box { background:#fff; border-radius:10px; border:1px solid var(--gray-200); padding:16px; text-align:center; }
   .ch-stat-num { font-size:28px; font-weight:800; color:var(--primary); }
@@ -653,7 +653,7 @@
   .ch-empty { text-align:center; padding:60px 20px; color:var(--gray-400); font-size:15px; }
   .ch-filter-chip { display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--gray-200);background:var(--bg);color:var(--gray-500);transition:all .15s; }
   .ch-filter-chip:hover { border-color:#4d7c0f;color:#4d7c0f; }
-  .ch-filter-chip.active { background:#cefb59;border-color:#a8d932;color:#0d2200;font-weight:700; }
+  .ch-filter-chip.active { background:#111118;border-color:#111118;color:#fff;font-weight:700; }
 
   /* ── ROAD MAP BOARD ── */
   /* ── VERTICAL ROADMAP (board view) ── */
@@ -853,7 +853,7 @@
   .wm-inprog .wm-sec-head { background:#eff6ff; border-bottom-color:#bfdbfe; } .wm-inprog .wm-sec-title { color:#2563eb; } .wm-inprog .wm-sec-count { background:#2563eb; color:#fff; }
   .wm-todo .wm-sec-head { background:#f9fafb; border-bottom-color:var(--gray-200); } .wm-todo .wm-sec-title { color:var(--gray-600); } .wm-todo .wm-sec-count { background:var(--gray-500); color:#fff; }
   .wm-hold .wm-sec-head { background:#fffbeb; border-bottom-color:#fde68a; } .wm-hold .wm-sec-title { color:#d97706; } .wm-hold .wm-sec-count { background:#d97706; color:#fff; }
-  .wm-next .wm-sec-head { background:#f5f3ff; border-bottom-color:#ddd6fe; } .wm-next .wm-sec-title { color:#7c3aed; } .wm-next .wm-sec-count { background:#7c3aed; color:#fff; }
+  .wm-next .wm-sec-head { background:#F3F4F6; border-bottom-color:#ddd6fe; } .wm-next .wm-sec-title { color:#111118; } .wm-next .wm-sec-count { background:#111118; color:#fff; }
   .wm-upcoming .wm-sec-head { background:#ecfeff; border-bottom-color:#a5f3fc; } .wm-upcoming .wm-sec-title { color:#0891b2; } .wm-upcoming .wm-sec-count { background:#0891b2; color:#fff; }
   .wm-overdue .wm-sec-head { background:#fef2f2; border-bottom-color:#fca5a5; } .wm-overdue .wm-sec-title { color:#dc2626; } .wm-overdue .wm-sec-count { background:#dc2626; color:#fff; }
 
@@ -879,7 +879,7 @@
   .wm-pri-low { background:#eff6ff; color:#2563eb; }
   .wm-due { font-size:10px; color:var(--gray-400); }
   .wm-overdue-badge { font-size:10px; color:#dc2626; font-weight:700; background:#fef2f2; border-radius:5px; padding:1px 6px; }
-  .wm-next-badge { font-size:10px; color:#7c3aed; font-weight:700; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:5px; padding:1px 6px; }
+  .wm-next-badge { font-size:10px; color:#111118; font-weight:700; background:#F3F4F6; border:1px solid #ddd6fe; border-radius:5px; padding:1px 6px; }
   .wm-empty { padding:20px; text-align:center; color:var(--gray-400); font-size:12px; }
   @media(max-width:768px) { .wm-grid { grid-template-columns:1fr; } .wm-m-stats { display:none; } .wm-countdown { display:none; } .wm-clock-time { font-size:22px; } }
 
@@ -952,7 +952,7 @@
     padding: 28px 32px 0;
   }
   .db-kpi {
-    background: #16161a;
+    background: #111118;
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
@@ -970,14 +970,14 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at top left, rgba(206,251,89,.06) 0%, transparent 60%);
+    background: none;
     pointer-events: none;
   }
   .db-kpi-icon {
     width: 36px;
     height: 36px;
     border-radius: 9px;
-    background: rgba(206,251,89,.12);
+    background: rgba(255,255,255,.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1002,7 +1002,7 @@
   .db-kpi-pct {
     font-size: 12px;
     font-weight: 700;
-    color: #cefb59;
+    color: rgba(255,255,255,.65);
     margin-top: 2px;
   }
   /* Main two-column grid */
@@ -1014,7 +1014,7 @@
   }
   /* Dark card */
   .db-card {
-    background: #16161a;
+    background: #111118;
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
@@ -1041,16 +1041,16 @@
   .db-btn-sm {
     font-size: 12px;
     font-weight: 600;
-    color: #cefb59;
-    background: rgba(206,251,89,.1);
-    border: 1px solid rgba(206,251,89,.25);
+    color: rgba(255,255,255,.9);
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
     border-radius: 8px;
     padding: 5px 12px;
     cursor: pointer;
     transition: background .15s;
     white-space: nowrap;
   }
-  .db-btn-sm:hover { background: rgba(206,251,89,.18); }
+  .db-btn-sm:hover { background: rgba(255,255,255,.18); }
   /* Dark member rows */
   .db-member-row {
     display: flex;
@@ -1066,7 +1066,7 @@
   .db-prog-bar { height: 5px; background: rgba(255,255,255,.1); border-radius: 99px; overflow: hidden; }
   .db-prog-fill { height: 100%; border-radius: 99px; transition: width .4s; }
   .db-prog-pct { font-size: 11px; color: rgba(230,229,234,.45); text-align: right; margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .db-prog-done { font-size: 12px; font-weight: 700; color: #cefb59; white-space: nowrap; }
+  .db-prog-done { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.8); white-space: nowrap; }
   /* Dark table */
   .db-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .db-table th { text-align: left; padding: 0 10px 10px; color: rgba(230,229,234,.4); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -1224,7 +1224,7 @@
         <button class="btn btn-primary btn-lime" onclick="openTaskModal()">+ เพิ่มงาน</button>
         <div style="position:relative">
         <div class="topbar-user" id="topbar-user-chip" onclick="toggleUserDropdown(event)" style="display:none">
-          <div class="topbar-user-av" id="topbar-user-av" style="background:#7C3AED">A</div>
+          <div class="topbar-user-av" id="topbar-user-av" style="background:#111118">A</div>
           <div class="topbar-user-name" id="topbar-user-name">AOM</div>
           <span class="topbar-user-caret">▾</span>
         </div>
@@ -2630,7 +2630,7 @@ function wmRenderMemberReport() {
       <div class="wm-mstat"><div class="wm-mstat-num" style="color:#2563eb">${inprog.length}</div><div class="wm-mstat-label">กำลังทำ</div></div>
       <div class="wm-mstat"><div class="wm-mstat-num">${todoThisWeek.length}</div><div class="wm-mstat-label">รอทำ</div></div>
       ${hold.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:#6b7280">${hold.length}</div><div class="wm-mstat-label">รอพัก</div></div>`:''}
-      ${nextWeek.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:#7c3aed">${nextWeek.length}</div><div class="wm-mstat-label">สัปดาห์หน้า</div></div>`:''}
+      ${nextWeek.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:#111118">${nextWeek.length}</div><div class="wm-mstat-label">สัปดาห์หน้า</div></div>`:''}
       ${upcoming.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:#0891b2">${upcoming.length}</div><div class="wm-mstat-label">กำลังจะมาถึง</div></div>`:''}
       ${overdue.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:#dc2626">${overdue.length}</div><div class="wm-mstat-label">เกินกำหนด</div></div>`:''}
       ${myPending.length?`<div class="wm-mstat"><div class="wm-mstat-num" style="color:var(--gray-400)">${myPending.length}</div><div class="wm-mstat-label">รออนุมัติ</div></div>`:''}
@@ -3906,7 +3906,7 @@ async function pinSubmit() {
   if (!member.pin) { document.getElementById('pin-err').textContent = 'ยังไม่มี PIN — ติดต่อ AOM เพื่อตั้ง PIN'; _pinBuffer=''; pinUpdateDots(); return; }
   if (member.pin !== _pinBuffer) { document.getElementById('pin-err').textContent = 'PIN ไม่ถูกต้อง ลองอีกครั้ง'; _pinBuffer=''; pinUpdateDots(); return; }
   // Success
-  currentUser = { id: member.id, name: member.name, role: member.role||'member', color: member.color||'#7C3AED', photo: member.photo||'' };
+  currentUser = { id: member.id, name: member.name, role: member.role||'member', color: member.color||'#111118', photo: member.photo||'' };
   try { sessionStorage.setItem('taskflow_user', JSON.stringify(currentUser)); } catch(e){}
   document.getElementById('pin-overlay').style.display = 'none';
   applyUserRole();
@@ -3947,7 +3947,7 @@ function applyUserRole() {
   if (chip) {
     chip.style.display='flex';
     nm.textContent = currentUser.name;
-    av.style.background = currentUser.color || '#7C3AED';
+    av.style.background = currentUser.color || '#111118';
     av.style.overflow = 'hidden';
     if (currentUser.photo) {
       av.innerHTML = `<img src="${currentUser.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">`;
@@ -4104,7 +4104,7 @@ function renderRoles() {
     const role = m.role||'member';
     const badgeCls = role==='owner'?'role-badge-owner':role==='manager'?'role-badge-manager':'role-badge-member';
     const roleLabel = role==='owner'?'Owner':role==='manager'?'Manager':'Member';
-    const bg = m.color || '#7C3AED';
+    const bg = m.color || '#111118';
     const isSelf = m.id === currentUser.id;
     const emailRow = (role==='owner') ? `
       <div style="display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap">
@@ -4302,7 +4302,7 @@ function _chLogoHTML(ch) {
       '\u0e40\u0e08\u0e49\u0e27\u0e48\u0e32\u0e07\u0e1b\u0e30': '#6B7280',
       '\u0e17\u0e38\u0e01\u0e01\u0e34\u0e08\u0e01\u0e32\u0e23': '#CC1A00',
     };
-    return map[ch] || '#7C3AED';
+    return map[ch] || '#111118';
   }
 
 
@@ -4630,7 +4630,7 @@ function renderChallenge() {
 //  CHALLENGE CALENDAR VIEW
 // ══════════════════════════════════════════════════════
 let calDate = new Date();
-const CH_CAL_COLORS = ['#7c3aed','#0891b2','#059669','#d97706','#dc2626','#db2777','#4f46e5','#65a30d','#c2410c','#0369a1'];
+const CH_CAL_COLORS = ['#111118','#0891b2','#059669','#d97706','#dc2626','#db2777','#4f46e5','#65a30d','#c2410c','#0369a1'];
 const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
 function openCalendarView() {
@@ -6103,7 +6103,7 @@ function renderHistory() {
         const u = JSON.parse(saved);
         const m = members.find(m => m.id === u.id);
         if (m && m.pin) {
-          currentUser = { id:m.id, name:m.name, role:m.role||'member', color:m.color||'#7C3AED', photo:m.photo||'' };
+          currentUser = { id:m.id, name:m.name, role:m.role||'member', color:m.color||'#111118', photo:m.photo||'' };
           document.getElementById('pin-overlay').style.display = 'none';
           applyUserRole();
           return;
