@@ -1027,6 +1027,106 @@
     color: #111118;
   }
   .db-kpi-wpc     .db-kpi-icon { background: rgba(232,64,0,.18); color: #E84000; }
+  /* ===== Folder KPI - ALL TASKS ===== */
+  .db-kpi-folder-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform .25s;
+    padding-top: 15px;
+  }
+  .db-kpi-folder-wrap:hover { transform: translateY(-3px); }
+  .db-kpi-folder-tab {
+    position: absolute;
+    top: 0;
+    left: 20px;
+    width: 68px;
+    height: 16px;
+    background: linear-gradient(to bottom, #d8d8e6, #c8c8d8);
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 -2px 6px rgba(0,0,0,.07);
+  }
+  .db-kpi-folder-body {
+    background: linear-gradient(150deg, #eeeef8 0%, #f9f9ff 40%, #f3f3fc 100%);
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(80,80,160,.11), 0 2px 8px rgba(0,0,0,.06), inset 0 1.5px 0 rgba(255,255,255,1);
+    border: 1px solid rgba(200,200,225,.55);
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+    flex: 1;
+  }
+  .db-kpi-folder-body::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .db-kpi-folder-peek {
+    background: #fff;
+    border-radius: 14px;
+    margin: 14px 14px 0;
+    padding: 10px 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.09);
+    border: 1px solid rgba(220,220,235,.9);
+    position: relative;
+    z-index: 1;
+  }
+  .db-kpi-folder-peek-icon {
+    width: 30px; height: 30px;
+    background: rgba(80,80,200,.1);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #5560b0;
+    flex-shrink: 0;
+  }
+  .db-kpi-folder-peek-icon svg { width: 15px; height: 15px; }
+  .db-kpi-folder-peek-label { font-size: 11px; font-weight: 700; color: #111118; letter-spacing: .02em; }
+  .db-kpi-folder-peek-sub { font-size: 10px; color: #9CA3AF; margin-top: 1px; }
+  .db-kpi-folder-content {
+    padding: 12px 18px 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .db-kpi-folder-num {
+    font-size: clamp(38px, 4vw, 56px);
+    font-weight: 900;
+    color: #111118;
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .db-kpi-folder-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(50,50,80,.5);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .db-kpi-folder-rows {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 6px 14px 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .db-kpi-folder-row {
+    background: linear-gradient(90deg, rgba(80,80,160,.13) 0%, rgba(80,80,160,.04) 100%);
+    border-radius: 7px;
+    height: 20px;
+    width: 100%;
+  }
+  .db-kpi-folder-row:nth-child(2) { width: 72%; }
+  .db-kpi-folder-row:nth-child(3) { width: 50%; opacity: .6; }
   .db-kpi-luck    .db-kpi-icon { background: rgba(74,155,142,.18); color: #3A8B7E; }
   .db-kpi-rtd     .db-kpi-icon { background: rgba(180,145,0,.18); color: #9A7A00; }
   .db-kpi-atelier .db-kpi-icon { background: rgba(255,255,255,.12); color: rgba(255,255,255,0.9); }
@@ -2301,7 +2401,28 @@ function renderDashboard() {
     { icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`, num:done,    label:'COMPLETED', extra:`${donePct}%`, variant:'atelier' },
     { icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, num:overdue, label:'OVERDUE', extra:'', variant:'rtd' },
   ];
-  document.getElementById('stat-grid').innerHTML = kpis.map(k=>`
+  document.getElementById('stat-grid').innerHTML = kpis.map((k,i)=> i===0 ? `
+    <div class="db-kpi-folder-wrap" onclick="showView('tasks')" title="ดูงานทั้งหมด">
+      <div class="db-kpi-folder-tab"></div>
+      <div class="db-kpi-folder-body">
+        <div class="db-kpi-folder-peek">
+          <div class="db-kpi-folder-peek-icon">${k.icon}</div>
+          <div>
+            <div class="db-kpi-folder-peek-label">WPC TEAM</div>
+            <div class="db-kpi-folder-peek-sub">TASKFLOW · รายการงาน</div>
+          </div>
+        </div>
+        <div class="db-kpi-folder-content">
+          <div class="db-kpi-folder-num">${k.num}</div>
+          <div class="db-kpi-folder-lbl">${k.label}</div>
+        </div>
+        <div class="db-kpi-folder-rows">
+          <div class="db-kpi-folder-row"></div>
+          <div class="db-kpi-folder-row"></div>
+          <div class="db-kpi-folder-row"></div>
+        </div>
+      </div>
+    </div>` : `
     <div class="db-kpi${k.variant ? ' db-kpi-'+k.variant : ''}">
       <div class="db-kpi-icon">${k.icon}</div>
       <div class="db-kpi-num">${k.num}</div>
