@@ -18,7 +18,7 @@
     --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
     --gray-300: #d1d5db; --gray-400: #9ca3af; --gray-500: #6b7280;
     --gray-600: #4b5563; --gray-700: #374151; --gray-800: #1f2937; --gray-900: #111827;
-    --sidebar-w: 68px; --radius: 12px; --bottom-nav-h: 60px;
+    --sidebar-w: 220px; --radius: 12px; --bottom-nav-h: 60px;
     --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
     --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
     /* ── Brand colors ── */
@@ -37,19 +37,19 @@
 
   /* SIDEBAR */
   .sidebar { width: var(--sidebar-w); background: #111118; border-right: none; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; }
-  .sidebar-logo { padding: 18px 0 16px; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; gap: 0; }
+  .sidebar-logo { padding: 20px 16px 16px; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
   .logo-icon { width: 36px; height: 36px; background: transparent; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
   .logo-icon svg { width: 20px; height: 20px; }
-  .sidebar-logo span { font-size: 15px; font-weight: 700; color: #fff; display: none; }
-  .sidebar-logo small { display: none; }
+  .sidebar-logo span { font-size: 14px; font-weight: 700; color: #fff; display: block; }
+  .sidebar-logo small { display: block; font-size: 11px; color: rgba(255,255,255,.45); }
   .sidebar-nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
-  .nav-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #CBD5E1; padding: 8px 10px 4px; display: none !important; }
-  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 0; color: rgba(255,255,255,.45); transition: all .15s; margin-bottom: 2px; min-height: 44px; justify-content: center; padding: 12px 0; }
+  .nav-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.3); padding: 8px 12px 4px; font-size: 10px; letter-spacing: .1em; display: block; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 13px; color: rgba(255,255,255,.55); transition: all .15s; margin-bottom: 2px; min-height: 42px; justify-content: flex-start; gap: 10px; padding: 10px 12px; }
   .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
   .nav-item.active { background: rgba(255,255,255,.15); color: #fff; font-weight: 600; }
-  .nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+  .nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .nav-icon svg { width: 18px; height: 18px; }
-  .nav-badge { margin-left: auto; display: none !important; }
+  .nav-badge { margin-left: auto; background: rgba(255,255,255,.12); color: rgba(255,255,255,.7); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
   .nav-badge-red { margin-left: auto; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; min-width: 18px; text-align: center; }
 
   /* PIN LOGIN OVERLAY */
@@ -412,7 +412,7 @@
   .mt-subtask-row { display:flex; align-items:center; gap:7px; margin:7px 0 2px; }
   .mt-subtask-info { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--gray-500); white-space:nowrap; flex-shrink:0; }
   .mt-subtask-bar-wrap { flex:1; height:5px; background:var(--gray-100); border-radius:99px; overflow:hidden; min-width:40px; }
-  .mt-subtask-bar-fill { height:100%; background:#cefb59; border-radius:99px; transition:width .3s; }
+  .mt-subtask-bar-fill { height:100%; background:#111118; border-radius:99px; transition:width .3s; }
   .mt-subtask-pct { font-size:10px; font-weight:700; color:var(--gray-500); flex-shrink:0; min-width:28px; text-align:right; }
   .mt-subtask-preview { margin:4px 0 6px; display:flex; flex-direction:column; gap:3px; }
   .mt-sub-item { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--gray-500); line-height:1.4; overflow:hidden; }
@@ -704,7 +704,7 @@
   .vrm-chip-lime { font-size:10px; font-weight:700; padding:2px 9px; border-radius:99px; background:rgba(206,251,89,.18); color:#cefb59; }
   .vrm-chip-dark { font-size:10px; font-weight:700; padding:2px 9px; border-radius:99px; background:rgba(26,46,0,.6); color:#5a9400; }
   .vrm-progbar { flex:1; height:3px; background:rgba(255,255,255,.1); border-radius:2px; overflow:hidden; }
-  .vrm-progfill { height:100%; background:#cefb59; border-radius:2px; }
+  .vrm-progfill { height:100%; background:#111118; border-radius:2px; }
   /* legend */
   .vrm-legend { display:flex; gap:10px; justify-content:center; margin-top:22px; flex-wrap:wrap; }
   .vrm-leg { font-size:11px; font-weight:600; padding:4px 14px; border-radius:99px; }
@@ -825,7 +825,7 @@
   .wm-member-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .wm-chip { display:flex; align-items:center; gap:7px; border-radius:30px; padding:6px 12px 6px 7px; cursor:pointer; border:2px solid transparent; background:var(--gray-100); transition:all .15s; font-weight:600; font-size:13px; color:var(--gray-700); }
   .wm-chip:hover { background:var(--gray-200); border-color:var(--gray-400); color:var(--gray-800); }
-  .wm-chip.wm-active { background:#cefb59; color:#1a2e00; border-color:#a8d932; box-shadow:0 2px 10px rgba(160,220,30,.4); }
+  .wm-chip.wm-active { background:#111118; color:#1a2e00; border-color:#a8d932; box-shadow:0 2px 10px rgba(160,220,30,.4); }
   .wm-avatar { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex-shrink:0; color:#fff; }
   .wm-chip.wm-active .wm-avatar { background:rgba(0,0,0,.15) !important; color:#1a2e00 !important; }
   .wm-nav-btn { margin-left:auto; display:flex; align-items:center; gap:7px; background:#1a2e00; color:#cefb59; border:none; border-radius:24px; padding:8px 18px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:all .15s; box-shadow:0 2px 8px rgba(0,0,0,.25); }
@@ -952,9 +952,11 @@
     padding: 20px 32px 0;
   }
   .db-kpi {
-    background: #fff;
-    border: 1px solid #EDEEF2;
-    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.65);
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
     border-radius: 16px;
     padding: clamp(18px, 2.5vw, 28px) clamp(18px, 2.5vw, 26px);
     cursor: default;
@@ -968,10 +970,10 @@
   .db-kpi:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); transform: translateY(-2px); }
   .db-kpi::after { display: none; }
   /* Brand variant tiles */
-  .db-kpi-wpc     { background: #FFF1EC; border-color: #FFD5C2; }
-  .db-kpi-luck    { background: #EAF5F4; border-color: #B5DEDA; }
-  .db-kpi-rtd     { background: #FFFDE8; border-color: #F5ECA0; }
-  .db-kpi-atelier { background: #F4F4F6; border-color: #DDDDE6; }
+  .db-kpi-wpc     { background: rgba(255,241,236,0.85); border-color: #FFD5C2; }
+  .db-kpi-luck    { background: rgba(234,245,244,0.85); border-color: #B5DEDA; }
+  .db-kpi-rtd     { background: rgba(255,253,232,0.85); border-color: #F5ECA0; }
+  .db-kpi-atelier { background: rgba(244,244,246,0.85); border-color: #DDDDE6; }
   .db-kpi-icon {
     width: 38px;
     height: 38px;
@@ -1020,11 +1022,13 @@
     gap: 16px;
     padding: 20px 32px 0;
   }
-  /* White card */
+  /* Glass card */
   .db-card {
-    background: #fff;
-    border: 1px solid #EDEEF2;
-    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.65);
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
     border-radius: 16px;
     padding: 22px;
   }
@@ -1086,7 +1090,7 @@
   #view-dashboard .donut-center .big { color: #111118; }
   #view-dashboard .donut-center .sm { color: #9CA3AF; }
   /* Dark legend */
-  .db-legend-item { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+  .db-legend-item { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(0,0,0,.07); }
   .db-legend-item:last-child { border-bottom:none; }
   .db-legend-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
   .db-legend-label { font-size:12px; color:#6B7280; flex:1; }
@@ -1138,15 +1142,15 @@
   .db-kpi-lime .db-kpi-label { color: rgba(0,0,0,.55) !important; }
   .db-kpi-lime .db-kpi-pct { color: #1a5c00 !important; font-weight: 900; }
 
-  /* Card — สรุปสถานะ — lime green */
-  #card-status { background: #cefb59 !important; border: none !important; }
-  #card-status .db-card-title { color: #0d2200 !important; }
-  #card-status .donut-center .big { color: #0d2200 !important; }
-  #card-status .donut-center .sm { color: rgba(0,0,0,.5) !important; }
-  #card-status .db-legend-label { color: rgba(0,0,0,.75) !important; }
-  #card-status .db-legend-count { color: #0d2200 !important; }
-  #card-status .db-legend-pct { color: rgba(0,0,0,.45) !important; }
-  #card-status .db-legend-item { border-bottom-color: rgba(0,0,0,.12) !important; }
+  /* Card — สรุปสถานะ — dark monochrome */
+  #card-status { background: #111118 !important; border: none !important; }
+  #card-status .db-card-title { color: #fff !important; }
+  #card-status .donut-center .big { color: #fff !important; }
+  #card-status .donut-center .sm { color: rgba(255,255,255,.45) !important; }
+  #card-status .db-legend-label { color: rgba(255,255,255,.65) !important; }
+  #card-status .db-legend-count { color: #fff !important; }
+  #card-status .db-legend-pct { color: rgba(255,255,255,.4) !important; }
+  #card-status .db-legend-item { border-bottom-color: rgba(255,255,255,.08) !important; }
 
   /* Card — สถานะงานรายบุคคล — light grey */
   #card-members { background: #ffffff !important; border: none !important; }
@@ -1155,7 +1159,7 @@
   #card-members .db-member-name { color: #111 !important; }
   #card-members .db-member-role { color: rgba(0,0,0,.45) !important; }
   #card-members .db-member-row { border-bottom-color: rgba(0,0,0,.1) !important; }
-  #card-members .db-prog-bar { background: rgba(0,0,0,.15) !important; }
+  #card-members .db-prog-bar { background: rgba(0,0,0,.08) !important; }
   #card-members .db-prog-pct { color: rgba(0,0,0,.4) !important; }
   #card-members .db-prog-done { color: #111 !important; }
 
@@ -2260,7 +2264,7 @@ function renderDashboard() {
         <div class="db-member-role">${m.role} · ${mt.length} งาน</div>
       </div>
       <div class="db-prog-wrap">
-        <div class="db-prog-bar"><div class="db-prog-fill" style="width:${pct}%;background:#cefb59"></div></div>
+        <div class="db-prog-bar"><div class="db-prog-fill" style="width:${pct}%;background:#111118"></div></div>
         <div class="db-prog-pct">${md}/${mt.length} Done</div>
       </div>
       <div class="db-prog-done">${pct}%</div>
@@ -2279,7 +2283,7 @@ function renderDashboard() {
       <td>
         <div class="db-table-title">${t.title}</div>
         ${ov?`<div class="db-overdue-pill"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>เกินกำหนด</div>`:''}
-        ${dbSubs.length?`<div style="margin-top:3px;display:flex;align-items:center;gap:4px;font-size:10px;color:#9ca3af"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:9px;height:9px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>งานย่อย ${dbSubDone}/${dbSubs.length}<span style="background:#cefb59;color:#000;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px">${dbSubPct}%</span></div>`:''}
+        ${dbSubs.length?`<div style="margin-top:3px;display:flex;align-items:center;gap:4px;font-size:10px;color:#9ca3af"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:9px;height:9px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>งานย่อย ${dbSubDone}/${dbSubs.length}<span style="background:#111118;color:#000;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px">${dbSubPct}%</span></div>`:''}
       </td>
       <td><span style="font-size:12px;color:#374151;font-weight:500">${names}</span></td>
       <td>${statusBadge(t.status)}</td>
@@ -2311,7 +2315,7 @@ function renderDashboard() {
       <div style="flex:1;min-width:0">
         <div class="db-hp-title">${t.title}</div>
         <div class="db-hp-sub">${names} · ${formatDate(t.due)}</div>
-        ${hpSubs.length?`<div style="margin-top:3px;display:flex;align-items:center;gap:4px;font-size:10px;color:rgba(230,229,234,.5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:9px;height:9px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>งานย่อย ${hpSubDone}/${hpSubs.length}<span style="background:#cefb59;color:#000;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px">${hpSubPct}%</span></div>`:''}
+        ${hpSubs.length?`<div style="margin-top:3px;display:flex;align-items:center;gap:4px;font-size:10px;color:rgba(230,229,234,.5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:9px;height:9px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>งานย่อย ${hpSubDone}/${hpSubs.length}<span style="background:#111118;color:#000;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px">${hpSubPct}%</span></div>`:''}
       </div>
       ${statusBadge(t.status)}
     </div>`;
@@ -2490,7 +2494,7 @@ function wmTaskCard(t, showNextBadge) {
       ${wmSubs.length?`<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--gray-500);margin:3px 0 1px">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         งานย่อย ${wmSubDone}/${wmSubs.length}
-        <span style="background:#cefb59;color:#000;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px">${wmSubs.length?Math.round(wmSubDone/wmSubs.length*100):0}%</span>
+        <span style="background:#111118;color:#000;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px">${wmSubs.length?Math.round(wmSubDone/wmSubs.length*100):0}%</span>
       </div>`:''}
       ${t.note?`<div class="wm-task-note"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>${t.note}</div>`:''}
       <div class="wm-task-meta">
@@ -2694,9 +2698,9 @@ function taskCard(t) {
   const subHTML  = subTotal ? `<div class="task-card-subtasks">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
     <span>${subDone}/${subTotal} งานย่อย</span>
-    <span style="background:#cefb59;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px">${subPct}%</span>
+    <span style="background:#111118;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px">${subPct}%</span>
   </div>` : '';
-  const challengeBadge = inChallenge ? `<span style="background:#cefb59;color:#1a2a00;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.5px">⚡ CHALLENGE</span>` : '';
+  const challengeBadge = inChallenge ? `<span style="background:#111118;color:#1a2a00;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.5px">⚡ CHALLENGE</span>` : '';
   return `<div class="task-card${inChallenge?' challenge-card':''}" style="border-left-color:${borderColor}" onclick="openTaskModal('${t.id}')">
     ${challengeBadge ? `<div style="margin-bottom:4px">${challengeBadge}</div>` : ''}
     <div class="task-card-title">${t.title}</div>
@@ -2775,7 +2779,7 @@ function renderMonthly() {
     const dateRange = t.startDate ? `${formatDate(t.startDate)} – ${formatDate(t.due)}` : formatDate(t.due);
     const mSubs=t.subtasks||[]; const mSubDone=mSubs.filter(s=>s.status==='Done').length; const mSubPct=mSubs.length?Math.round(mSubDone/mSubs.length*100):0;
     return `<tr onclick="openTaskModal('${t.id}')" style="cursor:pointer">
-      <td><div style="font-weight:600">${t.title}</div>${ov?'<div class="overdue-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>เกินกำหนด</div>':''}${mSubs.length?`<div style="margin-top:3px;display:flex;align-items:center;gap:4px;font-size:10px;color:var(--gray-500)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:9px;height:9px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>งานย่อย ${mSubDone}/${mSubs.length}<span style="background:#cefb59;color:#000;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px">${mSubPct}%</span></div>`:''}
+      <td><div style="font-weight:600">${t.title}</div>${ov?'<div class="overdue-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>เกินกำหนด</div>':''}${mSubs.length?`<div style="margin-top:3px;display:flex;align-items:center;gap:4px;font-size:10px;color:var(--gray-500)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:9px;height:9px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>งานย่อย ${mSubDone}/${mSubs.length}<span style="background:#111118;color:#000;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px">${mSubPct}%</span></div>`:''}
       </td>
       <td style="font-size:12px">${names}</td>
       <td>${statusBadge(t.status)}</td><td>${priorityBadge(t.priority)}</td>
@@ -4347,7 +4351,7 @@ function renderGoalPage() {
     <style>
       /* ═══ GOAL PAGE — Weekly-style design ═══ */
       .goal-wm-header {
-        background:#cefb59; color:#1a2e00;
+        background:#111118; color:#1a2e00;
         padding:0 20px;
         border-radius:var(--radius) var(--radius) 0 0;
         margin:-20px -20px 0 -20px;
@@ -4406,7 +4410,7 @@ function renderGoalPage() {
         transition:box-shadow .15s, transform .15s;
       }
       .goal-ch-card:hover { box-shadow:0 6px 24px rgba(0,0,0,.13); transform:translateY(-2px); }
-      .goal-ch-accent { height:4px; background:#cefb59; }
+      .goal-ch-accent { height:4px; background:#111118; }
       /* Status dot in goal list rows */
       .goal-row-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
     </style>
@@ -5186,7 +5190,7 @@ function renderChOverview(ch) {
         ${subTotal&&!isDone?`<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray-500);margin-bottom:6px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px;flex-shrink:0"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           งานย่อย <strong>${subDone}/${subTotal}</strong>
-          <span style="background:#cefb59;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px">${subPct}%</span>
+          <span style="background:#111118;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px">${subPct}%</span>
         </div>`:''}
         ${!isDone?`<div class="ch-prog-bar" style="margin:4px 0 2px"><div class="ch-prog-fill" style="width:${pct}%"></div></div>
         <div style="font-size:11px;color:var(--gray-400)">${pct}%</div>`:''}
@@ -5194,10 +5198,10 @@ function renderChOverview(ch) {
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
         ${isDone
-          ? `<span style="background:#cefb59;color:#1a2a00;font-size:12px;font-weight:700;padding:6px 14px;border-radius:8px;white-space:nowrap;letter-spacing:0.3px">คุณทำสำเร็จ</span>`
+          ? `<span style="background:#111118;color:#1a2a00;font-size:12px;font-weight:700;padding:6px 14px;border-radius:8px;white-space:nowrap;letter-spacing:0.3px">คุณทำสำเร็จ</span>`
           : `<div style="display:flex;gap:6px;align-items:center">
               <button onclick="toggleChTaskHold(${i})" style="background:${isHeld?'#22c55e':'#475569'};color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">${isHeld?'▶ Resume':'⏸ Hold'}</button>
-              <button onclick="markChTaskDone(${i})" style="background:#cefb59;color:#000;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap${isHeld?';opacity:0.4;pointer-events:none':''}">✓ Done</button>
+              <button onclick="markChTaskDone(${i})" style="background:#111118;color:#000;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap${isHeld?';opacity:0.4;pointer-events:none':''}">✓ Done</button>
             </div>`
         }
         ${!isDone?`<button onclick="openChTaskEdit(${i})" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">แจ้งปัญหา</button>`:''}
