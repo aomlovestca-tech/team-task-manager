@@ -39,8 +39,7 @@
   .sidebar { width: 68px; background: #111118; border-right: none; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 200; overflow: hidden; transition: width .25s cubic-bezier(0.4,0,0.2,1); }
   .sidebar.expanded { width: 220px; box-shadow: 6px 0 32px rgba(0,0,0,.45); }
   .sidebar-overlay { display: none; position: fixed; top: 0; left: 68px; right: 0; bottom: 0; z-index: 199; }
-  .sidebar:not(.expanded) .sidebar-logo::after { content: ''; display: block; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 18px; height: 2px; background: rgba(255,255,255,.25); box-shadow: 0 -4px 0 rgba(255,255,255,.25), 0 4px 0 rgba(255,255,255,.25); border-radius: 2px; pointer-events: none; }
-  .sidebar:not(.expanded) .sidebar-logo { position: relative; }
+  /* hamburger hint removed - toggle moved to bottom */
   .sidebar-overlay.show { display: block; }
   .sidebar:not(.expanded) .nav-label { display: none; }
   .sidebar:not(.expanded) .nav-badge { display: none; }
@@ -51,9 +50,28 @@
   .sidebar:not(.expanded) .nav-item { justify-content: center; padding: 10px 0; gap: 0; }
   .sidebar:not(.expanded) .sidebar-logo { justify-content: center; padding: 16px 0; gap: 0; }
   .sidebar.expanded .sidebar-logo { flex-direction: row; padding: 20px 16px 16px; gap: 10px; }
-  .sidebar-close-btn { display: none; background: none; border: none; cursor: pointer; color: rgba(255,255,255,.4); width: 28px; height: 28px; border-radius: 6px; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; padding: 0; margin-left: auto; }
-  .sidebar-close-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
-  .sidebar.expanded .sidebar-close-btn { display: flex; }
+  /* sidebar-close-btn moved to bottom toggle */
+  .sidebar-toggle-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: rgba(255,255,255,.45);
+    transition: all .18s;
+    margin: 8px auto 16px;
+    flex-shrink: 0;
+  }
+  .sidebar-toggle-bottom:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .sidebar.expanded .sidebar-toggle-bottom {
+    width: calc(100% - 24px);
+    margin: 8px 12px 16px;
+    padding: 0 10px;
+    justify-content: flex-end;
+    border-radius: 10px;
+  }
   .sidebar-logo { padding: 20px 16px 16px; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
   .logo-icon { width: 36px; height: 36px; background: transparent; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
   .logo-icon svg { width: 20px; height: 20px; }
@@ -1356,12 +1374,9 @@
   <!-- SIDEBAR -->
   <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-logo" onclick="toggleSidebar()" style="cursor:pointer" title="เปิด/ปิด เมนู">
+    <div class="sidebar-logo">
       <div class="logo-icon" style="background:transparent;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="18" cy="18" r="17" fill="#ffffff"/><polyline points="9,18 15,25 27,11" fill="none" stroke="#111118" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <span class="logo-text"><span style="font-size:14px;font-weight:700;color:#fff;display:block">TaskFlow</span><small style="display:block;font-size:11px;color:rgba(255,255,255,.45)">WPC Team</small></span>
-      <button class="sidebar-close-btn" id="sidebar-close-btn" onclick="event.stopPropagation();toggleSidebar()" title="ปิดเมนู">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-title">MENU</div>
@@ -1381,6 +1396,10 @@
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
     </nav>
     <div class="sidebar-footer" id="sidebar-footer">สัปดาห์ที่ — / —</div>
+    <div class="sidebar-toggle-bottom" onclick="toggleSidebar()" id="sidebar-toggle-bottom" title="เปิด/ปิด เมนู">
+      <svg id="toggle-bottom-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <svg id="toggle-bottom-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
   </aside>
 
   <!-- MAIN -->
@@ -6322,12 +6341,12 @@ document.addEventListener('keydown',e=>{
 function toggleSidebar() {
   var sidebar = document.getElementById('sidebar');
   var overlay = document.getElementById('sidebar-overlay');
-  var iconOpen = document.getElementById('toggle-icon-open');
-  var iconClose = document.getElementById('toggle-icon-close');
   var expanded = sidebar.classList.toggle('expanded');
   if (overlay) overlay.classList.toggle('show', expanded);
-  if (iconOpen) iconOpen.style.display = expanded ? 'none' : '';
-  if (iconClose) iconClose.style.display = expanded ? '' : 'none';
+  var btnOpen = document.getElementById('toggle-bottom-open');
+  var btnClose = document.getElementById('toggle-bottom-close');
+  if (btnOpen) btnOpen.style.display = expanded ? 'none' : '';
+  if (btnClose) btnClose.style.display = expanded ? '' : 'none';
 }
 </script>
 </body>
